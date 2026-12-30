@@ -5,6 +5,7 @@
 */
 
 #include "toolbaseframe.h"
+#include <wx/toolbar.h>
 
 #include "changecolumn_dlg.h"
 #include "databaseoperation.h"
@@ -464,11 +465,7 @@ void TBVFrame::_CreateMenu() {
 }
 
 void TBVFrame::_CreateToolBar() {
-  long my_toolbar_style = wxTB_DEFAULT_STYLE;
-#ifdef __WXOSX__
-  my_toolbar_style = my_toolbar_style | wxTB_TEXT;
-#endif
-  wxToolBar *my_toolbar = TBVFrame::CreateToolBar(my_toolbar_style);
+  wxToolBar *my_toolbar = TBVFrame::CreateToolBar(wxTB_DEFAULT_STYLE);
   wxASSERT(my_toolbar);
 
   // support for dark theme
