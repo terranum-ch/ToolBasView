@@ -1,4 +1,4 @@
-# CMAKE BUILD FILE FOR TOOLBASVIEW 
+# CMAKE BUILD FILE FOR TOOLBASVIEW
 # (c) Copyright 2022 Terranum
 cmake_minimum_required(VERSION 3.15)
 
@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # using git version
 set(${PROJECT_NAME}_MAJOR_VERSION "1")
-set(${PROJECT_NAME}_MINOR_VERSION "5")
+set(${PROJECT_NAME}_MINOR_VERSION "6")
 include(build/cmake/version.cmake)
 
 # defining cmake version for installer mainly

@@ -14,6 +14,7 @@
  *                                                                         *
  ***************************************************************************/
 #include "resultsframe.h"
+#include <wx/toolbar.h>
 
 #include "Excel.h"
 #include "database.h"
@@ -266,11 +267,7 @@ void Results_DLG::_CreateControls() {
 }
 
 void Results_DLG::_CreateToolbar() {
-    long my_toolbar_style = wxTB_DEFAULT_STYLE;
-#ifdef __WXOSX__
-    my_toolbar_style = my_toolbar_style | wxTB_TEXT;
-#endif
-    wxToolBar* my_toolbar = CreateToolBar(my_toolbar_style);
+    wxToolBar* my_toolbar = CreateToolBar(wxTB_DEFAULT_STYLE);
     wxASSERT(my_toolbar);
 
     // support for dark theme
