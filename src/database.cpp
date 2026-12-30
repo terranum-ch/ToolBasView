@@ -39,6 +39,15 @@
 #include "database.h"
 #include "databaseresult.h"
 
+// Values are NULL pointers for the SQL NULL: converted to 0
+static long ValueToLong(const char* value) {
+    return value == nullptr ? 0 : atol(value);
+}
+
+static double ValueToDouble(const char* value) {
+    return value == nullptr ? 0.0 : atof(value);
+}
+
 DataBase::DataBase(const wxString& errmsgpath) {
     m_IsDatabaseOpened = false;
     m_IsLibraryStarted = false;
@@ -381,7 +390,7 @@ bool DataBase::DataBaseGetNextResult(long& result) {
     MYSQL_ROW record = NULL;
     if (DBGetNextRecord(record) == false) return false;
 
-    result = atol(record[0]);
+    result = ValueToLong(record[0]);
     return true;
 }
 
@@ -400,7 +409,7 @@ bool DataBase::DataBaseGetNextResult(wxArrayLong& results) {
     }
 
     for (unsigned int i = 0; i < myCols; i++) {
-        results.Add(atol(record[i]));
+        results.Add(ValueToLong(record[i]));
     }
     return true;
 }
@@ -490,7 +499,7 @@ bool DataBase::DataBaseGetResults(wxArrayLong& results) {
     while (1) {
         if (DBGetNextRecord(record) == false) break;
 
-        results.Add(atol(record[0]));
+        results.Add(ValueToLong(record[0]));
     }
 
     DataBaseClearResults();
@@ -517,7 +526,7 @@ bool DataBase::DataBaseGetResults(wxArrayDouble& results) {
     while (1) {
         if (DBGetNextRecord(record) == false) break;
 
-        results.Add(atof(record[0]));
+        results.Add(ValueToDouble(record[0]));
     }
 
     DataBaseClearResults();

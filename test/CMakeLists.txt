@@ -16,7 +16,9 @@ include_directories(${CMAKE_BINARY_DIR})
 
 add_executable(UnitTests
         main.cpp
-        test.cpp )
+        test.cpp
+        test_gisdataprovider.cpp
+        test_querylistfile.cpp )
 #         $<TARGET_OBJECTS:${PROJECT_NAME}_lib>)
 find_package(GTest REQUIRED CONFIG)
 target_link_libraries(UnitTests "${PROJECT_NAME}_lib" GTest::gtest)

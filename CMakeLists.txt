@@ -68,6 +68,7 @@ SET(LIB_FILES
         "src/exportcsv_dlg.cpp"
         "src/gisdataprovider.cpp"
         "src/gridoperation.cpp"
+        "src/querylistfile.cpp"
         "src/querylisttree.cpp"
         "src/resultsframe.cpp"
         "src/searchspatialpoint_dlg.cpp"

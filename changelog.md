@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Building with Conan 2: wxWidgets 3.3.4 and GDAL 3.13.3 from conancenter, MariaDB embedded 11.4.14 from the
   terranum-conan GitLab registry. ToolBasView is now compiled in C++20 (needed by GDAL).
 
+### Fixed
+
+- Query list: ToolBasView no longer freezes when loading nested categories and no longer loses the queries containing
+  tabs or Windows line endings.
+- Query list: moving a category onto a query keeps its content, moving a category into itself is refused.
+- Importing spatial data: no more crash when the file can't be opened, paths with accents are supported.
+- Reading a NULL value as a number no longer crashes.
+
 
 ## [1.5.266 - 2025-06-27]
 

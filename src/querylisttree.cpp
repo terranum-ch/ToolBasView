@@ -16,6 +16,7 @@
 
 #include "querylisttree.h"
 
+#include "querylistfile.h"
 #include "toolbarbitmaps.h"
 
 QueryListTree::QueryListTree(wxWindow* parent, wxWindowID id, const wxPoint& pos, const wxSize& size, long style)
@@ -85,14 +86,12 @@ void QueryListTree::_RecursiveWrite(wxTreeItemId origin, wxFile* file) {
             myParentName = GetItemText(origin);
         }
 
-        wxString myName = GetItemText(myItem);
-        int myType = myDataOrigin->m_ItemType;
-        wxString myQuery = myDataOrigin->m_Query;
-        bool bExpended = IsExpanded(myItem);
-
-        // support multi-line query
-        myQuery.Replace(_T("\n"), _T("###"));
-        file->Write(wxString::Format(_T("%s\t%s\t%d\t%d\t%s\n"), myParentName, myName, myType, bExpended, myQuery));
+        QueryListEntry myEntry;
+        myEntry.name = GetItemText(myItem);
+        myEntry.is_query = myDataOrigin->m_ItemType == QueryListTreeData::DATA_QUERY;
+        myEntry.is_expanded = IsExpanded(myItem);
+        myEntry.query = myDataOrigin->m_Query;
+        file->Write(QueryListFile::ToLine(myEntry, myParentName));
         if (ItemHasChildren(myItem)) {
             _RecursiveWrite(myItem, file);
         }
@@ -106,61 +105,27 @@ bool QueryListTree::Load(const wxFileName& filename) {
     }
 
     wxFileInputStream myInputStream(filename.GetFullPath());
-    wxTextInputStream myTxtStream(myInputStream);
-    wxString myLine;
-    wxTreeItemId myAddedItem;
-    wxASSERT(myAddedItem.IsOk() == false);
+    if (myInputStream.IsOk() == false) {
+        return false;
+    }
 
-    while ((myLine = myTxtStream.ReadLine()) != wxEmptyString) {
-        // process line : parent name, name, type, isexpanded, query
-        wxStringTokenizer myTokenizer(myLine, _T("\t"), wxTOKEN_RET_EMPTY_ALL);
-        if (myTokenizer.CountTokens() != 5) {
-            wxLogWarning(_("Incorrect data found while loading query list! skipping"));
-            continue;
-        }
-
-        wxString myParentName = myTokenizer.GetNextToken();
-        wxString myName = myTokenizer.GetNextToken();
-        long myType = 0;
-        myTokenizer.GetNextToken().ToLong(&myType);
-        long myExpended = 0;
-        myTokenizer.GetNextToken().ToLong(&myExpended);
-        wxString myQuery = myTokenizer.GetNextToken();
-
-        myQuery.Replace(_T("###"), _T("\n"));
-
-        wxTreeItemId myParent;
-        if (myParentName == wxEmptyString) {
-            myParent = m_RootNode;
-        } else {
-            QueryListTreeData* myData = static_cast<QueryListTreeData*>(GetItemData(myAddedItem));
-            wxASSERT(myData);
-            if (GetItemText(myAddedItem) == myParentName && myData->m_ItemType == QueryListTreeData::DATA_CATEGORY) {
-                myParent = myAddedItem;
-            } else {
-                while ((myParent = GetItemParent(myAddedItem)).IsOk()) {
-                    QueryListTreeData* myData = static_cast<QueryListTreeData*>(GetItemData(myParent));
-                    wxASSERT(myData);
-                    if (GetItemText(myParent) == myParentName &&
-                        myData->m_ItemType == QueryListTreeData::DATA_CATEGORY) {
-                        break;
-                    }
-                }
-            }
-        }
-        if (myParent.IsOk() == false) {
-            wxLogWarning(_("Parent not found for: '%s', using Root"), myName);
-            myParent = m_RootNode;
-        }
-
+    // parents are always before their children
+    std::vector<wxTreeItemId> myItems;
+    const std::vector<QueryListEntry> myEntries = QueryListFile::Read(myInputStream);
+    for (const QueryListEntry& myEntry : myEntries) {
         QueryListTreeData* myData = new QueryListTreeData();
-        if (myType == QueryListTreeData::DATA_QUERY) {
+        if (myEntry.is_query) {
             myData->m_ItemType = QueryListTreeData::DATA_QUERY;
-            myData->m_Query = myQuery;
+            myData->m_Query = myEntry.query;
         }
-        myAddedItem = AppendItem(myParent, myName, myData->m_ItemType, -1, myData);
-        if (myExpended == 1 && myData->m_ItemType == QueryListTreeData::DATA_CATEGORY) {
-            Expand(myAddedItem);
+        wxTreeItemId myParent = (myEntry.parent == wxNOT_FOUND) ? m_RootNode : myItems[myEntry.parent];
+        myItems.push_back(AppendItem(myParent, myEntry.name, myData->m_ItemType, -1, myData));
+    }
+
+    // expand once the children are added, an empty category can't be expanded
+    for (size_t i = 0; i < myEntries.size(); i++) {
+        if (myEntries[i].is_expanded && ItemHasChildren(myItems[i])) {
+            Expand(myItems[i]);
         }
     }
     return true;
@@ -294,6 +259,14 @@ void QueryListTree::OnDragStop(wxTreeEvent& event) {
         return;
     }
 
+    // a category can't be moved into itself
+    for (wxTreeItemId myId = GetItemParent(myItemStop); myId.IsOk(); myId = GetItemParent(myId)) {
+        if (myId == myItemStart) {
+            wxLogWarning(_("A category can't be moved into itself!"));
+            return;
+        }
+    }
+
     QueryListTreeData* myDataStop = static_cast<QueryListTreeData*>(GetItemData(myItemStop));
     if (myDataStop == NULL) {
         return;
@@ -352,8 +325,7 @@ void QueryListTree::_MoveLayer(wxTreeItemId origin, wxTreeItemId destination) {
     // insert item before destination
     wxTreeItemId myNewId = InsertItem(myDestParent, myTarget, GetItemText(origin), GetItemImage(origin), -1,
                                       myDataCopy);
+    // the origin will be deleted with its children
+    _CopyTreeItems(origin, myNewId, false);
     SelectItem(myNewId);
-    //_CopyTreeItems(origin, myNewId);
-
-    //_ReorderFromTree(myNewId);
 }

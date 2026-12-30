@@ -621,7 +621,13 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
     }
 
     // try to open spatial data
+    // (opened but returning false: empty layer or multi-part geometries, not blocking)
     myOgrData.GISOpen(myDlg->m_VectorFileName);
+    if (myOgrData.GISIsOpened() == false) {
+        wxLogError(_("Opening file: '%s' failed!"), myDlg->m_VectorFileName);
+        delete myDlg;
+        return;
+    }
     lFeatureCount = myOgrData.GISGetFeatureCount();
     wxLogDebug(_T("Number of feature read : %d"), lFeatureCount);
 
@@ -631,7 +637,7 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
 
     // create a progress dialog for showing
     // import progress
-    int iMax = lFeatureCount / 1000;
+    int iMax = wxMax(1, lFeatureCount / 1000);
     wxProgressDialog myPrgDlg(_("Importing data into the Database"), _("Importing in progress, please wait..."), iMax);
 
     // count elapsed time

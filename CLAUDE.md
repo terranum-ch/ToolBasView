@@ -32,14 +32,14 @@ The same tasks exist for Zed in `.zed/tasks.json`.
 
 ## Tests
 
-GoogleTest, everything in `test/test.cpp`. Run from `bin/`: on macOS the path to `errmsg.sys` is relative to the working directory.
+GoogleTest, sources in `test/` (listed in `test/CMakeLists.txt`). Run from `bin/`: on macOS the path to `errmsg.sys` is relative to the working directory.
 
 ```bash
 cd cmake-build-release/bin && ./UnitTests
 ./UnitTests --gtest_filter=TestDatabase.DataBaseOpen      # single test
 ```
 
-The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They only cover `DataBase` (plus a check that GDAL has GEOS): `DataBaseResult`, the export and the GUI have no tests.
+The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `QueryListFile` and opening files with `GISOgrProvider`: `DataBaseResult`, the export and the GUI have no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
 
 ## Formatting
 

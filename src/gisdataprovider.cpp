@@ -68,11 +68,16 @@ GISOgrProvider::~GISOgrProvider() {}
   @date 22 September 2008
   *******************************************************************************/
 bool GISOgrProvider::GISOpen(const wxString& filename) {
-    m_Datasource = (GDALDataset*)GDALOpenEx(filename.ToAscii(), GDAL_OF_VECTOR | GDAL_OF_READONLY, NULL, NULL, NULL);
+    m_Datasource = (GDALDataset*)GDALOpenEx(filename.utf8_str(), GDAL_OF_VECTOR | GDAL_OF_READONLY, NULL, NULL, NULL);
 
     if (m_Datasource != NULL) {
         GISDataProvider::GISOpen(filename);
         m_Layer = m_Datasource->GetLayer(0);
+        if (m_Layer == NULL) {
+            wxLogDebug(_T("No layer in file %s"), filename);
+            GISClose();
+            return FALSE;
+        }
         m_Layer->ResetReading();
 
         wxLogDebug(_T("Opening vector file OK"));
@@ -87,7 +92,7 @@ bool GISOgrProvider::GISOpen(const wxString& filename) {
     // if we couldn't open the vector file try to know why
     // ERROR WITH WINDOWS WHY ???
     const char* myError = CPLGetLastErrorMsg();
-    wxString myErrMsg = wxString::FromAscii(myError);
+    wxString myErrMsg = wxString::FromUTF8(myError);
     wxLogDebug(_T("Open vector failed for file %s, error msg is : %s"), filename.c_str(), myErrMsg.c_str());
     return FALSE;
 }
@@ -97,6 +102,8 @@ OGREnvelope* GISOgrProvider::GISGetExtend() {
     // caller must delete OGREnveloppe *
     // otherwise OGREnveloppe is deleted
     // here...
+    if (m_Layer == NULL) return NULL;
+
     OGREnvelope* myEnveloppe = new OGREnvelope();
     // compute the extend
     if (m_Layer->GetExtent(myEnveloppe, TRUE) == OGRERR_NONE) {
@@ -108,6 +115,8 @@ OGREnvelope* GISOgrProvider::GISGetExtend() {
 }
 
 long GISOgrProvider::GISGetFeatureCount() {
+    if (m_Layer == NULL) return 0;
+
     return m_Layer->GetFeatureCount();
 }
 
@@ -145,6 +154,8 @@ bool GISOgrProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
   @date 22 September 2008
   *******************************************************************************/
 bool GISOgrProvider::GISGetNextFeatureAsWktBuffer(wxArrayString* featurelist, int iBufferSize) {
+    if (m_Layer == NULL) return FALSE;
+
     OGRGeometry* poGeometry;
     bool bReturnValue = FALSE;
 
@@ -175,6 +186,8 @@ bool GISOgrProvider::GISGetNextFeatureAsWktBuffer(wxArrayString* featurelist, in
 bool GISOgrProvider::GISClose() {
     if (GISIsOpened()) {
         GDALClose(m_Datasource);
+        m_Datasource = NULL;
+        m_Layer = NULL;
         GISDataProvider::GISClose();
         return TRUE;
     }
@@ -259,7 +272,7 @@ GISDBProvider::GISDBProvider() {
 GISDBProvider::~GISDBProvider() {}
 
 bool GISDBProvider::GISOpen(const wxString& filename) {
-    m_Datasource = (GDALDataset*)GDALOpenEx(filename.ToAscii(), GDAL_OF_VECTOR | GDAL_OF_UPDATE, NULL, NULL, NULL);
+    m_Datasource = (GDALDataset*)GDALOpenEx(filename.utf8_str(), GDAL_OF_VECTOR | GDAL_OF_UPDATE, NULL, NULL, NULL);
     if (m_Datasource != NULL) {
         GISDataProvider::GISOpen(filename);
         //		m_Layer = m_Datasource->GetLayer(0);
@@ -272,7 +285,7 @@ bool GISDBProvider::GISOpen(const wxString& filename) {
     // if we couldn't open the vector file try to know why
     // ERROR WITH WINDOWS WHY ???
     const char* myError = CPLGetLastErrorMsg();
-    wxString myErrMsg = wxString::FromAscii(myError);
+    wxString myErrMsg = wxString::FromUTF8(myError);
     wxLogDebug(_T("Open vector failed for file %s, error msg is : %s"), filename.c_str(), myErrMsg.c_str());
     return FALSE;
 }

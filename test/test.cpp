@@ -154,6 +154,55 @@ TEST_F(TestDatabase, ResultArrayLong) {
     m_db->DataBaseClearResults();
 }
 
+TEST_F(TestDatabase, ResultNull) {
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    const wxString query = "SELECT NULL, NULL";
+
+    long long_value = -1;
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(long_value));
+    EXPECT_EQ(long_value, 0);
+    m_db->DataBaseClearResults();
+
+    double double_value = -1;
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(double_value));
+    EXPECT_EQ(double_value, 0);
+    m_db->DataBaseClearResults();
+
+    wxString text_value = "text";
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(text_value));
+    EXPECT_TRUE(text_value.IsEmpty());
+    m_db->DataBaseClearResults();
+
+    // one row
+    wxArrayLong longs;
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(longs));
+    ASSERT_EQ(longs.GetCount(), 2);
+    EXPECT_EQ(longs[1], 0);
+    m_db->DataBaseClearResults();
+
+    wxArrayDouble doubles;
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(doubles));
+    ASSERT_EQ(doubles.GetCount(), 2);
+    EXPECT_EQ(doubles[1], 0);
+    m_db->DataBaseClearResults();
+
+    // one column
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetResults(longs));
+    ASSERT_EQ(longs.GetCount(), 1);
+    EXPECT_EQ(longs[0], 0);
+
+    ASSERT_TRUE(m_db->DataBaseQuery(query));
+    ASSERT_TRUE(m_db->DataBaseGetResults(doubles));
+    ASSERT_EQ(doubles.GetCount(), 1);
+    EXPECT_EQ(doubles[0], 0);
+}
+
 TEST_F(TestDatabase, ResultDouble) {
     ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
     ASSERT_TRUE(m_db->DataBaseQuery(_T("SELECT TestFloat32 FROM layer_at10 WHERE OBJECT_ID = 369")));
