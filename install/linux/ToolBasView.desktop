@@ -1,12 +1,10 @@
 [Desktop Entry]
-Encoding=UTF-8
-Version=2.0
+Version=1.0
+Type=Application
 Name=ToolBasView
-Name[fr]=ToolBasView
 Comment=Tool for opening embedded MySQL database
 Comment[fr]=Outil permettant l'ouverture des bases de données MySQL embarquées
-Exec=ToolBasView
-Icon=toolbasview.png
+Exec=toolbasview
+Icon=toolbasview
 Terminal=false
-Type=Application
-Categories=GNOME;GTK;Development;Application
+Categories=Development;Database;

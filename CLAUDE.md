@@ -26,7 +26,7 @@ cmake --build cmake-build-release --parallel                      # incremental 
 - The versions pinned or overridden in `conanfile.py` (libcurl, pcre2, gtk/pango/wayland on Linux, `boost:without_cobalt`) match the conancenter binaries and follow ToolMap's `conanfile.py`. After changing one, check with `conan graph info .` which binaries become `Missing`.
 - `generate()` in `conanfile.py` also copies the runtime files: MariaDB `errmsg.sys` and the PROJ data (into the `.app` bundle on macOS, into `bin/` elsewhere). `DataBase::DBLibraryInit()` expects `errmsg.sys` at that location.
 - New source files must be added to `LIB_FILES` in `CMakeLists.txt` (no glob).
-- Installers: `cpack -G DragNDrop` (macOS), `-G ZIP` / `-G NSIS` (Windows), from the build folder.
+- Installers: `cpack -G DragNDrop` (macOS), `-G ZIP` / `-G NSIS` (Windows), `-G DEB` (Linux), from the build folder.
 
 The same tasks exist for Zed in `.zed/tasks.json`.
 
