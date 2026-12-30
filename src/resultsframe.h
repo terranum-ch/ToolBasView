@@ -27,6 +27,8 @@
 #include <wx/filename.h>
 #include <wx/grid.h>
 
+#include <vector>
+
 const int ID_EXPORT_EXCEL = wxID_HIGHEST + 17;
 const int ID_AUTOSIZE_COLUMN = wxID_HIGHEST + 18;
 const int ID_AUTOSIZE_ROW = wxID_HIGHEST + 20;
@@ -38,6 +40,7 @@ class Results_DLG : public wxFrame {
     wxTextCtrl* m_QueryCtrl;
     wxAuiManager m_mgr;
     bool m_ResultDisplayed;
+    std::vector<bool> m_NumericCols;
 
     void _CreateControls();
     void _SetRandomPosition();

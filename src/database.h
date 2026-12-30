@@ -104,6 +104,7 @@ class DataBase {
 
     // query transformations
     static wxString DataBaseQuoteName(const wxString& name);
+    static wxString DataBaseQuoteValue(const wxString& value);
     static bool DataBaseStringEscapeQuery(const wxString& query, wxString& results);
 
     // results operations

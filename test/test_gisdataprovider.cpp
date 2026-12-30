@@ -104,9 +104,11 @@ class TestGISDBProvider : public ::testing::Test {
 TEST_F(TestGISDBProvider, ActiveLayer) {
     EXPECT_TRUE(m_provider.GISSetActiveLayer("generic_lines"));
     EXPECT_EQ(m_provider.GISGetLayerType(), wkbLineString);
+    EXPECT_FALSE(m_provider.GISIsOldToolMapLayer());
     EXPECT_EQ(m_provider.GISGetFeatureCount(), 368);
     EXPECT_TRUE(m_provider.GISSetActiveLayer("generic_points"));
     EXPECT_EQ(m_provider.GISGetLayerType(), wkbMultiPoint);
+    EXPECT_TRUE(m_provider.GISIsOldToolMapLayer());
     EXPECT_FALSE(m_provider.GISSetActiveLayer("generic_dmn"));
     EXPECT_FALSE(m_provider.GISSetActiveLayer("not_existing"));
 }

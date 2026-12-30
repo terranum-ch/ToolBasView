@@ -121,6 +121,55 @@ bool DataBaseResult::GetValue(int col, long& value) {
     return true;
 }
 
+bool DataBaseResult::GetSQLValue(int col, wxString& value) {
+    value = "NULL";
+    if (m_ResultSet == NULL || IsRowOk() == false) {
+        wxLogError(_("No data to retrive"));
+        return false;
+    }
+
+    if (m_Row[col] == NULL) {
+        return true;
+    }
+
+    const unsigned long length = mysql_fetch_lengths(m_ResultSet)[col];
+    const MYSQL_FIELD& field = m_Field[col];
+    bool is_binary = false;
+    switch (field.type) {
+        case MYSQL_TYPE_BIT:
+        case MYSQL_TYPE_GEOMETRY:
+            is_binary = true;
+            break;
+        case MYSQL_TYPE_STRING:
+        case MYSQL_TYPE_VAR_STRING:
+        case MYSQL_TYPE_TINY_BLOB:
+        case MYSQL_TYPE_BLOB:
+        case MYSQL_TYPE_MEDIUM_BLOB:
+        case MYSQL_TYPE_LONG_BLOB:
+            is_binary = field.charsetnr == 63;  // BINARY, VARBINARY and BLOB, not the texts
+            break;
+        default:
+            break;
+    }
+
+    if (is_binary && length > 0) {
+        static const char digits[] = "0123456789ABCDEF";
+        std::string hexa = "0x";
+        hexa.reserve(length * 2 + 2);
+        for (unsigned long i = 0; i < length; i++) {
+            const unsigned char c = m_Row[col][i];
+            hexa += digits[c >> 4];
+            hexa += digits[c & 0x0F];
+        }
+        value = wxString::FromAscii(hexa.c_str());
+    } else if (IsNumField(col)) {
+        value = wxString::FromAscii(m_Row[col]);
+    } else {
+        value = DataBase::DataBaseQuoteValue(wxString::FromUTF8(m_Row[col], length));
+    }
+    return true;
+}
+
 bool DataBaseResult::_GetRowLength() {
     wxASSERT(m_ResultSet);
 

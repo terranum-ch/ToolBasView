@@ -23,6 +23,7 @@
 #ifndef WX_PRECOMP
 #include <wx/wx.h>
 #endif
+#include <wx/file.h>
 #include <wx/filename.h>
 
 class DataBase;
@@ -32,14 +33,23 @@ class TableExport {
     DataBase* m_Database;
     wxString m_Encoding;
 
+    void _FixPointColumns(const wxString& table, wxString& structure);
+    static wxString _QuoteCSV(const wxString& value);
+    bool _WriteLine(wxFile& file, const wxString& line, long& replaced);
+
   public:
     TableExport(DataBase* database);
     virtual ~TableExport();
 
+    /// Empty (default) for UTF-8 with BOM. Unsupported characters are replaced by ? in the other encodings.
     void SetEncoding(const wxString& encoding) {
         m_Encoding = encoding;
     }
     bool ExportCSV(const wxString& tablename, const wxFileName& path, int limit = wxNOT_FOUND,
                    bool addtablename = false);
+
+    /// SQL statements for creating and filling the tables again
+    bool ExportSQLStructure(const wxArrayString& tables, wxString& sql);
+    bool ExportSQLData(const wxArrayString& tables, wxString& sql);
 };
 #endif

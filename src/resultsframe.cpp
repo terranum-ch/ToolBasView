@@ -17,10 +17,10 @@
 
 #include <wx/toolbar.h>
 
-#include "Excel.h"
 #include "databaseresult.h"
 #include "gridoperation.h"
 #include "toolbarbitmaps.h"
+#include "xlsxexport.h"
 
 BEGIN_EVENT_TABLE(Results_DLG, wxFrame)
 EVT_CLOSE(Results_DLG::OnCloseResults)
@@ -86,34 +86,23 @@ void Results_DLG::OnMenuCopy(wxCommandEvent& event) {
 }
 
 void Results_DLG::OnMenuExport(wxCommandEvent& event) {
-    wxFileDialog saveDlg(this, _("Save XLS file"), "", "", "XLS files (*.xls)|*.xls",
+    wxFileDialog saveDlg(this, _("Save XLSX file"), "", "", _("XLSX files (*.xlsx)|*.xlsx"),
                          wxFD_SAVE | wxFD_OVERWRITE_PROMPT);
     if (saveDlg.ShowModal() == wxID_CANCEL) {
         return;
     }
 
-    Excel myExcel;
     wxFileName mySaveFileName(saveDlg.GetPath());
-    if (myExcel.Open((const char*)mySaveFileName.GetFullPath().mb_str(wxConvUTF8)) == false) {
-        wxLogError(_("Unable to open: '%s'"), mySaveFileName.GetFullName());
-        return;
-    }
-
-    myExcel.Begin();
-    // get header
+    wxArrayString myColumns;
     for (int icol = 0; icol < m_GridCtrl->GetNumberCols(); icol++) {
-        myExcel.Write(0, icol, m_GridCtrl->GetColLabelValue(icol).mb_str(wxConvUTF8));
+        myColumns.Add(m_GridCtrl->GetColLabelValue(icol));
     }
 
-    // get values
-    for (int irow = 0; irow < m_GridCtrl->GetNumberRows(); irow++) {
-        for (int icol = 0; icol < m_GridCtrl->GetNumberCols(); icol++) {
-            myExcel.Write(irow + 1, icol, m_GridCtrl->GetCellValue(irow, icol).mb_str(wxConvUTF8));
-        }
+    wxBusyCursor myCursor;
+    if (ExportXLSX(mySaveFileName.GetFullPath(), myColumns, m_NumericCols, m_GridCtrl->GetNumberRows(),
+                   [this](long row, int col) { return m_GridCtrl->GetCellValue(row, col); })) {
+        wxLogMessage(_("Exporting data to '%s' OK!"), mySaveFileName.GetFullName());
     }
-
-    myExcel.End();
-    wxLogMessage(_("Exporting data to '%s' OK!"), mySaveFileName.GetFullName());
 }
 
 void Results_DLG::OnMenuAutosize(wxCommandEvent& event) {
@@ -150,6 +139,7 @@ void Results_DLG::_DisplayResults(DataBaseResult& myResult) {
     myResult.GetColName(myColsName);
     for (unsigned int i = 0; i < myColsName.GetCount(); i++) {
         myGridOP->GridOpChangeColumnText(myColsName.Item(i), i);
+        m_NumericCols.push_back(myResult.IsNumField(i));
     }
 
     int myColCount = myResult.GetColCount();

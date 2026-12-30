@@ -393,6 +393,12 @@ bool GISDBProvider::GISSetActiveLayer(const wxString& layername) {
     return TRUE;
 }
 
+bool GISDBProvider::GISIsOldToolMapLayer() const {
+    return m_LayerType == wkbMultiPoint &&
+           (m_LayerName.IsSameAs(_T("generic_points"), false) || m_LayerName.IsSameAs(_T("generic_labels"), false) ||
+            m_LayerName.IsSameAs(_T("generic_notes"), false));
+}
+
 OGRLayer* GISDBProvider::GISGetLayer(const wxString& layername) {
     //	// do not delete the returned layer... properties of datasource
     //	OGRLayer * myLayer = m_Datasource->GetLayerByName(layername.ToAscii());

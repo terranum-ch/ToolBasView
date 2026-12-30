@@ -90,6 +90,7 @@ void ExportCSV_DLG::_CreateControls() {
     sbSizer2->Add(m_TableNameCtrl, 0, wxALL, 5);
 
     m_UnicodeExportCtrl = new wxCheckBox(this, wxID_ANY, _("Export to Unicode"), wxDefaultPosition, wxDefaultSize, 0);
+    m_UnicodeExportCtrl->SetValue(true);
     sbSizer2->Add(m_UnicodeExportCtrl, 0, wxALL, 5);
 
     bSizer3->Add(sbSizer2, 0, wxEXPAND | wxALL, 5);
@@ -157,7 +158,7 @@ void ExportCSV_DLG::OnOk(wxCommandEvent& event) {
     // export
     TableExport myExport(m_Database);
     if (m_UnicodeExportCtrl->IsChecked() == false) {
-        myExport.SetEncoding("ISO 8859-1");
+        myExport.SetEncoding("windows-1252");
     }
 
     int myLimit = wxNOT_FOUND;

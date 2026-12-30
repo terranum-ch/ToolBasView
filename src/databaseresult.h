@@ -57,6 +57,8 @@ class DataBaseResult {
     bool GetColName(wxArrayString& fields);
     bool GetValue(int col, wxString& value);
     bool GetValue(int col, long& value);
+    /// Value for a SQL statement: NULL, number, quoted text or hexadecimal for binary data and geometries
+    bool GetSQLValue(int col, wxString& value);
     bool GetValue(int col, OGRGeometry** geometry);
 
     bool IsNumField(int col);

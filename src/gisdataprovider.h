@@ -163,6 +163,10 @@ class GISDBProvider : public GISDataProvider {
         m_pActiveDB = pDB;
     }
 
+    /// Tables of old ToolMap projects (before 2022): their columns are MULTIPOINT but contain POINT, the only type
+    /// supported by ToolMap. MariaDB now refuses to add points to them, ToolMap changes the column when opening them.
+    bool GISIsOldToolMapLayer() const;
+
     virtual bool GISComputeBoundingBox(wxString wktstring, OGREnvelope* enveloppe);
 
     virtual bool GISComputeIndex(const wxArrayString& fields, const wxString& table);

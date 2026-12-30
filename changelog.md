@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Building with Conan 2: wxWidgets 3.3.4 and GDAL 3.13.3 from conancenter, MariaDB embedded 11.4.14 from the
   terranum-conan GitLab registry. ToolBasView is now compiled in C++20 (needed by GDAL).
+- Query results are exported to XLSX instead of XLS.
+- CSV files are exported in Unicode (UTF-8) by default, and lines no longer end with a separator.
 
 ### Fixed
 
@@ -26,6 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Importing spatial data adds the data to the table and reports the errors. Geometries are converted to the type of
   the table: 3D to 2D, multi-part geometries split or single ones converted to multi-part.
 - Searching spatial data finds the lines and displays the extent of the map.
+- CSV export: values containing separators, quotes or line breaks are quoted, characters not supported by the encoding
+  no longer remove the cell.
+- Dump to clipboard: all the column types are exported, the result can be imported with the SQL file import.
+- Importing SQL files: supporting statements on multiple lines, comments and `;` in texts.
+- Importing TXT files: supporting more than 21 columns, long texts and quotes. The list of tables is refreshed.
 
 
 ## [1.5.266 - 2025-06-27]

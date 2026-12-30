@@ -689,6 +689,38 @@ wxString DataBase::DataBaseQuoteName(const wxString& name) {
     return "`" + quoted_name + "`";
 }
 
+/// Quote and escape a text value
+wxString DataBase::DataBaseQuoteValue(const wxString& value) {
+    wxString quoted_value;
+    quoted_value.reserve(value.length() + 2);
+    quoted_value += '\'';
+    for (wxUniChar c : value) {
+        switch (c.GetValue()) {
+            case 0:
+                quoted_value += "\\0";
+                break;
+            case '\n':
+                quoted_value += "\\n";
+                break;
+            case '\r':
+                quoted_value += "\\r";
+                break;
+            case 0x1A:
+                quoted_value += "\\Z";
+                break;
+            case '\\':
+            case '\'':
+                quoted_value += '\\';
+                quoted_value += c;
+                break;
+            default:
+                quoted_value += c;
+        }
+    }
+    quoted_value += '\'';
+    return quoted_value;
+}
+
 /// Characters used as is by MariaDB for the name of the database directory
 bool DataBase::DBIsSimpleName(const wxString& name) {
     for (wxUniChar c : name) {

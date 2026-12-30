@@ -15,6 +15,8 @@
 #include "frameabout.h"
 #include "querylisttree.h"
 #include "resultsframe.h"
+#include "tableexport.h"
+#include "textimport.h"
 #include "toolbarbitmaps.h"
 #include "version.h"
 
@@ -639,6 +641,12 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
         delete myDlg;
         return;
     }
+    if (myDBData.GISIsOldToolMapLayer()) {
+        wxLogError(_("'%s' belongs to an old ToolMap project, open the project with ToolMap to update it first"),
+                   myDlg->m_DBTableName);
+        delete myDlg;
+        return;
+    }
     myOgrData.GISSetOutputType(myDBData.GISGetLayerType());
     const long lRowsBefore = myDBData.GISGetFeatureCount();
     bool bImportOk = true;
@@ -898,83 +906,15 @@ void TBVFrame::OnExportStructureToClipboard(wxCommandEvent& event) {
     wxArrayString myTables;
     m_Database.DataBaseGetResults(myTables);
 
-    // export structure
+    TableExport myExport(&m_Database);
     if (myDlgChoice.Index(0) != wxNOT_FOUND) {
-        myClipboardTxt.Append(_T("-- DATABASE STRUCTURE --\n"));
         wxLogMessage(_("Exporting structure to clipboard..."));
-        for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            myQuery = _T("SHOW CREATE TABLE ") + DataBase::DataBaseQuoteName(myTables.Item(i));
-            if (m_Database.DataBaseQuery(myQuery) == false) {
-                wxLogError(_("Getting table structure for '%s' failed!"), myTables.Item(i));
-                continue;
-            }
-            DataBaseResult myResult;
-            wxString myText = wxEmptyString;
-            m_Database.DataBaseGetResults(&myResult);
-            myResult.NextRow();
-            myResult.GetValue(1, myText);
-            myClipboardTxt.Append(wxString::Format(_T("-- %s --\n"), myTables.Item(i)));
-            myClipboardTxt.Append(myText);
-            myClipboardTxt.Append(_T("\n\n"));
-        }
+        myExport.ExportSQLStructure(myTables, myClipboardTxt);
     }
 
-    // export data
     if (myDlgChoice.Index(1) != wxNOT_FOUND) {
         wxLogMessage(_("Exporting data to clipboard..."));
-        myClipboardTxt.Append(_T("-- DATABASE DATA --\n\n"));
-        for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            myQuery = _T("SELECT * FROM ") + DataBase::DataBaseQuoteName(myTables.Item(i));
-            if (m_Database.DataBaseQuery(myQuery) == false) {
-                wxLogError(_("Getting table data for '%s' failed!"), myTables.Item(i));
-                continue;
-            }
-
-            myClipboardTxt.Append(wxString::Format(_T("-- %s --\n"), myTables.Item(i)));
-
-            DataBaseResult myResult;
-            m_Database.DataBaseGetResults(&myResult);
-
-            for (long r = 0; r < myResult.GetRowCount(); r++) {
-                wxString myText = wxEmptyString;
-                myResult.NextRow();
-                myText = _T("INSERT INTO ") + DataBase::DataBaseQuoteName(myTables.Item(i)) + _T(" VALUES(");
-                for (int c = 0; c < myResult.GetColCount(); c++) {
-                    if (myResult.IsTextField(c) == true) {
-                        wxString myColValue;
-                        myResult.GetValue(c, myColValue);
-                        myText.Append(wxString::Format(_T("\"%s\","), myColValue));
-                    }
-
-                    if (myResult.IsNumField(c) == true) {
-                        wxString myColValue;
-                        myResult.GetValue(c, myColValue);
-                        myText.Append(wxString::Format(_T("%s,"), myColValue));
-                    }
-
-                    if (myResult.IsGeomField(c) == true) {
-                        // OGRGeometry * myGeom = NULL;
-                        wxString myValue = wxEmptyString;
-                        myResult.GetValue(c, myValue);
-                        /*
-                        char * myExport;
-                        myGeom->exportToWkt(&myExport);
-                        wxString sExport = wxString::FromAscii(myExport);
-                        wxDELETE(myExport);
-                        wxDELETE(myGeom);*/
-                        if (myValue == wxEmptyString) {
-                            myValue = _T("NULL");
-                        }
-                        myText.Append(wxString::Format(_T("%s,"), myValue));
-                    }
-                }
-                myText.RemoveLast();
-                myText.Append(_T(");\n"));
-                myClipboardTxt.Append(myText);
-            }
-
-            myClipboardTxt.Append(_T("\n\n"));
-        }
+        myExport.ExportSQLData(myTables, myClipboardTxt);
     }
 
     if (wxTheClipboard->Open()) {
@@ -1048,41 +988,31 @@ void TBVFrame::OnProcessSQLFile(wxCommandEvent& event) {
         return;
     }
 
-    wxFileInputStream inputStream(myOpenDlg.GetPath());
-    if (inputStream.IsOk() == false) {
-        wxLogError(_("Opening file: '%s' failed!"), myOpenDlg.GetPath());
+    wxString myScript;
+    if (TextImport::ReadFile(myOpenDlg.GetPath(), myScript) == false) {
         return;
     }
-    wxTextInputStream textStream(inputStream, _T(" \t"), wxConvUTF8);
-    wxString myQuery;
+
     long index = 0;
-    while (inputStream.Eof() == false) {
-        wxString myLine = textStream.ReadLine();
-        if (myLine.StartsWith(_T("--"))) {
-            continue;
-        }
-
-        myQuery.Append(myLine);
-        if (myQuery.Find(';', true) == wxNOT_FOUND) {
-            continue;
-        }
-
-        // execute query
+    bool bIsOk = true;
+    for (const wxString& myQuery : TextImport::SplitSQL(myScript)) {
         if (m_Database.DataBaseQueryNoResults(myQuery) == false) {
-            wxLogError(_("Query num: %ld failed: %s"), index, myQuery);
-            return;
+            wxLogError(_("Query num: %ld failed: %s"), index + 1, myQuery.Left(1000));
+            bIsOk = false;
+            break;
         }
-        /*else{
-            wxString myQueryNoSpace (myQuery);
-            myQueryNoSpace.Replace(_("\n"), _(""));
-            wxLogMessage(_("OK: %s"), myQueryNoSpace);
-        }*/
         ++index;
-        myQuery = wxEmptyString;
     }
+
+    // the previous queries were executed, even if one failed
     ClearCtrls();
     _LoadTablesIntoToc();
-    wxMessageBox(wxString::Format(_("%ld Queries passed!"), index));
+    if (bIsOk) {
+        wxMessageBox(wxString::Format(_("%ld Queries passed!"), index));
+    } else {
+        wxMessageBox(wxString::Format(_("Import stopped, query %ld failed (see the log)"), index + 1), _("Error"),
+                     wxOK | wxICON_ERROR, this);
+    }
 }
 
 void TBVFrame::OnImportTXTFile(wxCommandEvent& event) {
@@ -1092,74 +1022,20 @@ void TBVFrame::OnImportTXTFile(wxCommandEvent& event) {
         return;
     }
 
-    wxFileInputStream inputStream(myOpenDlg.GetPath());
-    if (inputStream.IsOk() == false) {
-        wxLogError(_("Opening file: '%s' failed!"), myOpenDlg.GetPath());
-        return;
-    }
-    wxTextInputStream textStream(inputStream, _T(" \t"));
-
-    // read first line to create table
-    wxArrayString myFirstLine = wxStringTokenize(textStream.ReadLine(), _T("\t"), wxTOKEN_RET_EMPTY_ALL);
-    if (myFirstLine.GetCount() == 0) {
-        wxLogError(_("Nothing to import!"));
+    wxString myText;
+    if (TextImport::ReadFile(myOpenDlg.GetPath(), myText) == false) {
         return;
     }
 
-    wxFileName myTxtFileName(myOpenDlg.GetPath());
-    const wxString myTableName = DataBase::DataBaseQuoteName(myTxtFileName.GetName());
-    wxString myQueryCols = wxEmptyString;
-    for (unsigned int i = 0; i < myFirstLine.GetCount(); i++) {
-        myQueryCols.Append(wxString::Format(_T("%s VARCHAR(1000) NULL DEFAULT NULL,"),
-                                            DataBase::DataBaseQuoteName(myFirstLine.Item(i))));
-    }
-    myQueryCols.RemoveLast();
-    wxString myQuery = wxString::Format(_T("CREATE TABLE %s (%s) ENGINE=MyISAM  DEFAULT CHARSET=utf8;"), myTableName,
-                                        myQueryCols);
-
-    if (m_Database.DataBaseQueryNoResults(myQuery) == false) {
-        wxLogMessage(myQuery);
-        wxLogError(_("Error creating table for storing TXT file content"));
+    TextImport::Result myResult;
+    if (TextImport::ImportTXT(m_Database, wxFileName(myOpenDlg.GetPath()).GetName(), myText, myResult) == false) {
         return;
     }
 
-    // import data
-    long myLineSkipped = 0;
-    long myLineImported = 0;
-    int myNbError = 0;
-
-    while (inputStream.Eof() == false) {
-        wxArrayString myLineContent = wxStringTokenize(textStream.ReadLine(), _T("\t"), wxTOKEN_RET_EMPTY_ALL);
-        if (myLineContent.GetCount() == 0) {
-            ++myLineSkipped;
-            continue;
-        }
-
-        wxString myInsQuery = wxString::Format(_T("INSERT INTO %s VALUES ("), myTableName);
-        for (unsigned int i = 0; i < myLineContent.GetCount(); i++) {
-            wxString myItem = myLineContent.Item(i);
-            if (myItem.IsEmpty() == true) {
-                myInsQuery.Append(_T("NULL,"));
-            } else {
-                myInsQuery.Append(_T("\"") + myItem + _T("\","));
-            }
-        }
-        myInsQuery.RemoveLast();
-        myInsQuery.Append(_T(");"));
-        if (m_Database.DataBaseQueryNoResults(myInsQuery) == false) {
-            wxLogError(myInsQuery);
-            if (myNbError == 10) {
-                break;
-            }
-            ++myNbError;
-            continue;
-        }
-
-        ++myLineImported;
-    }
-
-    wxMessageBox(wxString::Format(_("%ld line imported\n%ld line skipped (empty lines)\n%d errors!"), myLineImported,
-                                  myLineSkipped, myNbError));
+    ClearCtrls();
+    _LoadTablesIntoToc();
+    wxMessageBox(wxString::Format(_("%ld line imported\n%ld line skipped (empty lines)\n%ld errors!"),
+                                  myResult.imported, myResult.skipped, myResult.errors));
 }
 
 void TBVFrame::OnChangeColumnType(wxCommandEvent& event) {

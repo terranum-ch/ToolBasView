@@ -18,6 +18,7 @@ add_executable(UnitTests
         main.cpp
         test.cpp
         test_gisdataprovider.cpp
+        test_importexport.cpp
         test_querylistfile.cpp )
 #         $<TARGET_OBJECTS:${PROJECT_NAME}_lib>)
 find_package(GTest REQUIRED CONFIG)

@@ -39,7 +39,7 @@ cd cmake-build-release/bin && ./UnitTests
 ./UnitTests --gtest_filter=TestDatabase.DataBaseOpen      # single test
 ```
 
-The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` and `GISDBProvider`: the export and the GUI have no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
+The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` `GISDBProvider`, `TableExport`, `ExportXLSX` and `TextImport`: the GUI has no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
 
 ## Formatting
 
@@ -60,7 +60,8 @@ git ls-files '*.cpp' '*.h' | xargs clang-format -i
   - Use `DataBase::DataBaseQuoteName()` for table and column names in queries.
   - `EMBEDDED_LIBRARY` must be defined, otherwise `mysql.h` renames the C API functions.
 - **`DataBaseResult`** gives typed access by row and column (text, number, `OGRGeometry`) to a result set. `DataBase::DataBaseGetResults(DataBaseResult*)` transfers the ownership of the results: they can be kept while other queries run.
-- **`gisdataprovider.cpp`**: spatial import and search. `GISOgrProvider` reads shapefiles with GDAL/OGR, `GISDBProvider` reads and writes geometries in the database. Features go from one to the other as WKT, in batches (see `TBVFrame::OnSpatialDataAdd`). MariaDB only accepts the exact geometry type of the `OBJECT_GEOMETRY` column, in 2D (`generic_lines` is LINESTRING, `generic_points` is MULTIPOINT): `GISSetOutputType()` makes the reader convert the geometries.
+- **`gisdataprovider.cpp`**: spatial import and search. `GISOgrProvider` reads shapefiles with GDAL/OGR, `GISDBProvider` reads and writes geometries in the database. Features go from one to the other as WKT, in batches (see `TBVFrame::OnSpatialDataAdd`). MariaDB only accepts the exact geometry type of the `OBJECT_GEOMETRY` column, in 2D (`generic_lines` is LINESTRING, the point tables of ToolMap are POINT, but MULTIPOINT in projects older than 2022): `GISSetOutputType()` makes the reader convert the geometries.
+- **Import and export**: `TableExport` (CSV files, SQL dump), `ExportXLSX()` (query results, with the GDAL XLSX driver) and `TextImport` (SQL scripts, tab separated files) contain the logic without any GUI. Use `DataBase::DataBaseQuoteValue()` for text values in queries.
 - **User data**: query history and query list are saved as `toolbasview_history.txt` and `toolbasview_querylist.txt` in the user's documents folder.
 - **Icons** are SVG strings in `toolbarbitmaps.cpp`, recoloured by the caller for dark mode.
 - **UI layouts** were designed in wxFormBuilder (`resources/ui/*.fbp`) and the generated code is pasted into the `.cpp` files: when changing a layout in the code, update the `.fbp` too.
