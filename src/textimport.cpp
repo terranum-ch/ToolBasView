@@ -164,7 +164,8 @@ bool TextImport::ImportTXT(DataBase& database, const wxString& tablename, const 
 
         query = "INSERT INTO " + table + " VALUES (";
         for (size_t i = 0; i < values.GetCount(); i++) {
-            query << (i == 0 ? "" : ",") << (values[i].IsEmpty() ? "NULL" : DataBase::DataBaseQuoteValue(values[i]));
+            query << (i == 0 ? "" : ",")
+                  << (values[i].IsEmpty() ? wxString("NULL") : DataBase::DataBaseQuoteValue(values[i]));
         }
         query << ")";
         if (database.DataBaseQueryNoResults(query)) {

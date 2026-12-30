@@ -36,7 +36,6 @@ class DatabaseOp_DLG : public wxDialog {
     void _CreateControls();
 
     virtual bool TransferDataFromWindow();
-    void OnOk(wxCommandEvent& event);
 
   public:
     DatabaseOp_DLG(wxWindow* window, wxWindowID id, const wxString& title = _("Database operations"));

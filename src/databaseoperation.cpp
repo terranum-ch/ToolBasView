@@ -67,10 +67,6 @@ bool DatabaseOp_DLG::TransferDataFromWindow() {
     return true;
 }
 
-void DatabaseOp_DLG::OnOk(wxCommandEvent& event) {
-    Close(wxID_OK);
-}
-
 DatabaseOp_DLG::DatabaseOp_DLG(wxWindow* window, wxWindowID id, const wxString& title)
     : wxDialog(window, id, title, wxDefaultPosition, wxDefaultSize) {
     m_Check = false;
