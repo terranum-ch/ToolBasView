@@ -12,7 +12,7 @@ without the presence of a MySQL server.
 
 ToolbasView works on Windows, OSX and Linux and can be downloaded from the Release page,
 
-![ToolBasView main ui](resources/img/main_ui.jpg)
+![ToolBasView main ui](resources/img/main_ui_osx.png)
 
 ## Build instructions
 
