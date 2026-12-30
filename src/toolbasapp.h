@@ -22,8 +22,8 @@
 #endif
 
 class TBVApp : public wxApp {
- public:
-  virtual bool OnInit();
+  public:
+    virtual bool OnInit();
 };
 IMPLEMENT_APP(TBVApp);
 

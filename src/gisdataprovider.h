@@ -34,8 +34,8 @@
 #include "database.h"  // for GISDBProvider to support direct com with DB
 
 enum GISPROVIDER_SUPPORTED_TYPE {
-  GISTYPE_ESRI_SHP = 0,
-  GISTYPE_TIFF,
+    GISTYPE_ESRI_SHP = 0,
+    GISTYPE_TIFF,
 };
 const int GISPROVIDER_SUPPORTED_TYPE_NUMBER = 2;
 
@@ -44,119 +44,124 @@ const int GISPROVIDER_SUPPORTED_TYPE_NUMBER = 2;
   @author Lucien Schreiber (c) CREALP 2008
   @date 22 September 2008
   *******************************************************************************/
-enum GISSPATIAL_TYPE { GISSPATIAL_ERROR = -1, GISSPATIAL_POINT = 0, GISSPATIAL_LINE = 1, GISSPATIAL_POLYGON = 2 };
+enum GISSPATIAL_TYPE {
+    GISSPATIAL_ERROR = -1,
+    GISSPATIAL_POINT = 0,
+    GISSPATIAL_LINE = 1,
+    GISSPATIAL_POLYGON = 2
+};
 
 /*************************  GENERIC GIS PROVIDER ***************************/
 class GISDataProvider : public wxObject {
- private:
-  DECLARE_CLASS(GISDataProvider);
-  bool m_GISisOpen;
+  private:
+    DECLARE_CLASS(GISDataProvider);
+    bool m_GISisOpen;
 
- protected:
- public:
-  GISDataProvider();
+  protected:
+  public:
+    GISDataProvider();
 
-  ~GISDataProvider();
+    ~GISDataProvider();
 
-  virtual bool GISOpen(const wxString &filename);
+    virtual bool GISOpen(const wxString& filename);
 
-  virtual OGREnvelope *GISGetExtend();
+    virtual OGREnvelope* GISGetExtend();
 
-  virtual bool GISClose();
+    virtual bool GISClose();
 
-  bool GISIsOpened();
+    bool GISIsOpened();
 };
 
 /*************************  OGR GIS PROVIDER (SHP,...) ***************************/
 class GISOgrProvider : public GISDataProvider {
- protected:
-  OGRLayer *m_Layer;
-  GDALDataset *m_Datasource;
-  // long				m_NumOfVector;
-  unsigned int m_iFeatureLoop;
-  GISSPATIAL_TYPE m_LayerSpatType;
+  protected:
+    OGRLayer* m_Layer;
+    GDALDataset* m_Datasource;
+    // long				m_NumOfVector;
+    unsigned int m_iFeatureLoop;
+    GISSPATIAL_TYPE m_LayerSpatType;
 
-  // bool GISGetNextFeatureAsWktBufferPoint (wxArrayString * featurelist, int iBufferSize);
-  // bool GISGetNextFeatureAsWktBufferLine (wxArrayString * featurelist, int iBufferSize);
+    // bool GISGetNextFeatureAsWktBufferPoint (wxArrayString * featurelist, int iBufferSize);
+    // bool GISGetNextFeatureAsWktBufferLine (wxArrayString * featurelist, int iBufferSize);
 
- public:
-  GISOgrProvider();
+  public:
+    GISOgrProvider();
 
-  ~GISOgrProvider();
+    ~GISOgrProvider();
 
-  GISSPATIAL_TYPE GetLayerSpatialType();
+    GISSPATIAL_TYPE GetLayerSpatialType();
 
-  virtual bool GISOpen(const wxString &filename);
+    virtual bool GISOpen(const wxString& filename);
 
-  virtual OGREnvelope *GISGetExtend();
+    virtual OGREnvelope* GISGetExtend();
 
-  virtual long GISGetFeatureCount();
+    virtual long GISGetFeatureCount();
 
-  virtual bool GISGetNextFeatureAsWkT(wxString &wkbstring);
+    virtual bool GISGetNextFeatureAsWkT(wxString& wkbstring);
 
-  virtual bool GISGetNextFeatureAsWktBuffer(wxArrayString *featurelist, int iBufferSize);
+    virtual bool GISGetNextFeatureAsWktBuffer(wxArrayString* featurelist, int iBufferSize);
 
-  virtual bool GISClose();
+    virtual bool GISClose();
 };
 
 /*************************  DATABASE GIS PROVIDER (sqlite) ***************************/
 class GISDBProvider : public GISDataProvider {
- private:
-  OGRLayer *m_Layer;
-  wxString m_LayerName;
-  GDALDataset *m_Datasource;
-  // long				m_NumOfVector;
-  unsigned int m_iFeatureLoop;
-  DataBase *m_pActiveDB;
+  private:
+    OGRLayer* m_Layer;
+    wxString m_LayerName;
+    GDALDataset* m_Datasource;
+    // long				m_NumOfVector;
+    unsigned int m_iFeatureLoop;
+    DataBase* m_pActiveDB;
 
-  OGRGeometry *GISCreateBufferPoint(const double &x, const double &y, const int &ibuffer);
+    OGRGeometry* GISCreateBufferPoint(const double& x, const double& y, const int& ibuffer);
 
-  OGRGeometry *GISSearchLines(OGRLayer *layer, OGRGeometry *pointbuffer, int &iFID);
+    OGRGeometry* GISSearchLines(OGRLayer* layer, OGRGeometry* pointbuffer, int& iFID);
 
- public:
-  GISDBProvider();
+  public:
+    GISDBProvider();
 
-  ~GISDBProvider();
+    ~GISDBProvider();
 
-  virtual bool GISOpen(const wxString &filename);
+    virtual bool GISOpen(const wxString& filename);
 
-  bool GISOpen(DataBase *handle);
+    bool GISOpen(DataBase* handle);
 
-  virtual OGREnvelope *GISGetExtend();
+    virtual OGREnvelope* GISGetExtend();
 
-  virtual long GISGetFeatureCount();
+    virtual long GISGetFeatureCount();
 
-  virtual bool GISGetNextFeatureAsWkT(wxString &wkbstring);
+    virtual bool GISGetNextFeatureAsWkT(wxString& wkbstring);
 
-  virtual bool GISSetFeatureAsWkT(const wxString &wkbstring, bool bComputeExtend = TRUE);
+    virtual bool GISSetFeatureAsWkT(const wxString& wkbstring, bool bComputeExtend = TRUE);
 
-  virtual bool GISSetFeatureAsWkTBuffer(const wxArrayString &featurelist, bool bComputeExtend = TRUE);
+    virtual bool GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, bool bComputeExtend = TRUE);
 
-  virtual int GISGetLayerCount();
+    virtual int GISGetLayerCount();
 
-  virtual OGRLayer *GISGetLayer(const wxString &layername);
+    virtual OGRLayer* GISGetLayer(const wxString& layername);
 
-  virtual bool GISSetActiveLayer(const wxString &layername);
+    virtual bool GISSetActiveLayer(const wxString& layername);
 
-  virtual void GISSetActiveDatabase(DataBase *pDB) {
-    m_pActiveDB = pDB;
-  }
+    virtual void GISSetActiveDatabase(DataBase* pDB) {
+        m_pActiveDB = pDB;
+    }
 
-  virtual bool GISComputeBoundingBox(wxString wktstring, OGREnvelope *enveloppe);
+    virtual bool GISComputeBoundingBox(wxString wktstring, OGREnvelope* enveloppe);
 
-  virtual bool GISComputeIndex(const wxArrayString &fields, const wxString &table);
+    virtual bool GISComputeIndex(const wxArrayString& fields, const wxString& table);
 
-  virtual bool GISClose();
+    virtual bool GISClose();
 
-  // Search functions //
-  virtual OGRGeometry *GISGetFeatureByBuffer(const double &x, const double &y, const int &ibuffer, int &iFidFound);
+    // Search functions //
+    virtual OGRGeometry* GISGetFeatureByBuffer(const double& x, const double& y, const int& ibuffer, int& iFidFound);
 
-  bool GISSetSpatialFilter(const wxString &table, OGRGeometry *enveloppe);
+    bool GISSetSpatialFilter(const wxString& table, OGRGeometry* enveloppe);
 
-  bool GISDeleteSpatialFilter(OGRLayer *templayer);
+    bool GISDeleteSpatialFilter(OGRLayer* templayer);
 
-  // create function
-  OGRGeometry *GISCreateDataBaseGeometry(MYSQL_ROW &row, const tmArrayULong &length, int geometry_col = 0);
+    // create function
+    OGRGeometry* GISCreateDataBaseGeometry(MYSQL_ROW& row, const tmArrayULong& length, int geometry_col = 0);
 };
 
 #endif

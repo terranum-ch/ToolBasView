@@ -57,65 +57,66 @@
  */
 
 class ADDSPATIALDATA_DLG : public wxDialog {
-  DataBase* m_pDatabase;
+    DataBase* m_pDatabase;
 
-  DECLARE_DYNAMIC_CLASS(ADDSPATIALDATA_DLG)
-  DECLARE_EVENT_TABLE()
+    DECLARE_DYNAMIC_CLASS(ADDSPATIALDATA_DLG)
+    DECLARE_EVENT_TABLE()
 
- public:
-  wxString m_VectorFileName;
-  wxString m_DBTableName;
-  bool m_bComputeIndex;
+  public:
+    wxString m_VectorFileName;
+    wxString m_DBTableName;
+    bool m_bComputeIndex;
 
-  /// Constructors
-  ADDSPATIALDATA_DLG();
-  ADDSPATIALDATA_DLG(wxWindow* parent, DataBase* pDatabase, wxWindowID id = SYMBOL_ADDSPATIALDATA_DLG_IDNAME,
-                     const wxString& caption = SYMBOL_ADDSPATIALDATA_DLG_TITLE,
-                     const wxPoint& pos = SYMBOL_ADDSPATIALDATA_DLG_POSITION,
-                     const wxSize& size = SYMBOL_ADDSPATIALDATA_DLG_SIZE, long style = SYMBOL_ADDSPATIALDATA_DLG_STYLE);
+    /// Constructors
+    ADDSPATIALDATA_DLG();
+    ADDSPATIALDATA_DLG(wxWindow* parent, DataBase* pDatabase, wxWindowID id = SYMBOL_ADDSPATIALDATA_DLG_IDNAME,
+                       const wxString& caption = SYMBOL_ADDSPATIALDATA_DLG_TITLE,
+                       const wxPoint& pos = SYMBOL_ADDSPATIALDATA_DLG_POSITION,
+                       const wxSize& size = SYMBOL_ADDSPATIALDATA_DLG_SIZE,
+                       long style = SYMBOL_ADDSPATIALDATA_DLG_STYLE);
 
-  /// Creation
-  bool Create(wxWindow* parent, DataBase* pDatabase, wxWindowID id = SYMBOL_ADDSPATIALDATA_DLG_IDNAME,
-              const wxString& caption = SYMBOL_ADDSPATIALDATA_DLG_TITLE,
-              const wxPoint& pos = SYMBOL_ADDSPATIALDATA_DLG_POSITION,
-              const wxSize& size = SYMBOL_ADDSPATIALDATA_DLG_SIZE, long style = SYMBOL_ADDSPATIALDATA_DLG_STYLE);
+    /// Creation
+    bool Create(wxWindow* parent, DataBase* pDatabase, wxWindowID id = SYMBOL_ADDSPATIALDATA_DLG_IDNAME,
+                const wxString& caption = SYMBOL_ADDSPATIALDATA_DLG_TITLE,
+                const wxPoint& pos = SYMBOL_ADDSPATIALDATA_DLG_POSITION,
+                const wxSize& size = SYMBOL_ADDSPATIALDATA_DLG_SIZE, long style = SYMBOL_ADDSPATIALDATA_DLG_STYLE);
 
-  /// Destructor
-  ~ADDSPATIALDATA_DLG();
+    /// Destructor
+    ~ADDSPATIALDATA_DLG();
 
-  /// Initialises member variables
-  void Init();
+    /// Initialises member variables
+    void Init();
 
-  /// Creates the controls and sizers
-  void CreateControls();
+    /// Creates the controls and sizers
+    void CreateControls();
 
-  bool AddListOfTable();
+    bool AddListOfTable();
 
-  virtual bool TransferDataFromWindow();
-  ////@begin ADDSPATIALDATA_DLG event handler declarations
+    virtual bool TransferDataFromWindow();
+    ////@begin ADDSPATIALDATA_DLG event handler declarations
 
-  ////@end ADDSPATIALDATA_DLG event handler declarations
+    ////@end ADDSPATIALDATA_DLG event handler declarations
 
-  ////@begin ADDSPATIALDATA_DLG member function declarations
-  void SetDataBase(DataBase* pDatabase) {
-    m_pDatabase = pDatabase;
-  }
+    ////@begin ADDSPATIALDATA_DLG member function declarations
+    void SetDataBase(DataBase* pDatabase) {
+        m_pDatabase = pDatabase;
+    }
 
-  /// Retrieves bitmap resources
-  wxBitmap GetBitmapResource(const wxString& name);
+    /// Retrieves bitmap resources
+    wxBitmap GetBitmapResource(const wxString& name);
 
-  /// Retrieves icon resources
-  wxIcon GetIconResource(const wxString& name);
-  ////@end ADDSPATIALDATA_DLG member function declarations
+    /// Retrieves icon resources
+    wxIcon GetIconResource(const wxString& name);
+    ////@end ADDSPATIALDATA_DLG member function declarations
 
-  /// Should we show tooltips?
-  static bool ShowToolTips();
+    /// Should we show tooltips?
+    static bool ShowToolTips();
 
-  ////@begin ADDSPATIALDATA_DLG member variables
-  wxFilePickerCtrl* m_DLGAS_FileSelector;
-  wxChoice* m_DLGAS_ListTables;
-  wxCheckBox* m_DLGAS_Chk_Index;
-  ////@end ADDSPATIALDATA_DLG member variables
+    ////@begin ADDSPATIALDATA_DLG member variables
+    wxFilePickerCtrl* m_DLGAS_FileSelector;
+    wxChoice* m_DLGAS_ListTables;
+    wxCheckBox* m_DLGAS_Chk_Index;
+    ////@end ADDSPATIALDATA_DLG member variables
 };
 
 #endif

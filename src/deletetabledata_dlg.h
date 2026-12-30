@@ -33,52 +33,57 @@
 #define SYMBOL_DELETETABLEDATA_DLG_SIZE wxSize(400, 300)
 #define SYMBOL_DELETETABLEDATA_DLG_POSITION wxDefaultPosition
 
-enum DELETE_FLAGS { DEL_FLAGS_DATA = 1, DEL_FLAGS_TABLE = 2, DEL_FLAGS_VACUUM = 4, DEL_FLAGS_ALL = 7 };
+enum DELETE_FLAGS {
+    DEL_FLAGS_DATA = 1,
+    DEL_FLAGS_TABLE = 2,
+    DEL_FLAGS_VACUUM = 4,
+    DEL_FLAGS_ALL = 7
+};
 
 class DELETETABLEDATA_DLG : public wxDialog {
-  DECLARE_DYNAMIC_CLASS(DELETETABLEDATA_DLG)
-  DECLARE_EVENT_TABLE()
+    DECLARE_DYNAMIC_CLASS(DELETETABLEDATA_DLG)
+    DECLARE_EVENT_TABLE()
 
-  DataBase* m_pDatabase;
+    DataBase* m_pDatabase;
 
-  int m_DlgFlags;
+    int m_DlgFlags;
 
-  void OnPressOK(wxCommandEvent& event);
+    void OnPressOK(wxCommandEvent& event);
 
- public:
-  DELETETABLEDATA_DLG();
-  DELETETABLEDATA_DLG(wxWindow* parent, wxWindowID id = SYMBOL_DELETETABLEDATA_DLG_IDNAME, DataBase* database = NULL,
-                      const wxString& caption = SYMBOL_DELETETABLEDATA_DLG_TITLE,
-                      const wxPoint& pos = SYMBOL_DELETETABLEDATA_DLG_POSITION,
-                      const wxSize& size = SYMBOL_DELETETABLEDATA_DLG_SIZE,
-                      long style = SYMBOL_DELETETABLEDATA_DLG_STYLE);
+  public:
+    DELETETABLEDATA_DLG();
+    DELETETABLEDATA_DLG(wxWindow* parent, wxWindowID id = SYMBOL_DELETETABLEDATA_DLG_IDNAME, DataBase* database = NULL,
+                        const wxString& caption = SYMBOL_DELETETABLEDATA_DLG_TITLE,
+                        const wxPoint& pos = SYMBOL_DELETETABLEDATA_DLG_POSITION,
+                        const wxSize& size = SYMBOL_DELETETABLEDATA_DLG_SIZE,
+                        long style = SYMBOL_DELETETABLEDATA_DLG_STYLE);
 
-  bool Create(wxWindow* parent, wxWindowID id = SYMBOL_DELETETABLEDATA_DLG_IDNAME,
-              const wxString& caption = SYMBOL_DELETETABLEDATA_DLG_TITLE,
-              const wxPoint& pos = SYMBOL_DELETETABLEDATA_DLG_POSITION,
-              const wxSize& size = SYMBOL_DELETETABLEDATA_DLG_SIZE, long style = SYMBOL_DELETETABLEDATA_DLG_STYLE);
+    bool Create(wxWindow* parent, wxWindowID id = SYMBOL_DELETETABLEDATA_DLG_IDNAME,
+                const wxString& caption = SYMBOL_DELETETABLEDATA_DLG_TITLE,
+                const wxPoint& pos = SYMBOL_DELETETABLEDATA_DLG_POSITION,
+                const wxSize& size = SYMBOL_DELETETABLEDATA_DLG_SIZE, long style = SYMBOL_DELETETABLEDATA_DLG_STYLE);
 
-  ~DELETETABLEDATA_DLG();
+    ~DELETETABLEDATA_DLG();
 
-  void Init();
+    void Init();
 
-  void SetActiveFlags(int iFlags) {
-    m_DlgFlags = iFlags;
-  }
-  int GetSelectedFlags() {
-    return m_DlgFlags;
-  }
-  wxArrayString m_SelectedTables;
+    void SetActiveFlags(int iFlags) {
+        m_DlgFlags = iFlags;
+    }
+    int GetSelectedFlags() {
+        return m_DlgFlags;
+    }
+    wxArrayString m_SelectedTables;
 
-  virtual bool TransferDataToWindow();
-  virtual bool TransferDataFromWindow();
+    virtual bool TransferDataToWindow();
+    virtual bool TransferDataFromWindow();
 
-  void CreateControls();
+    void CreateControls();
 
-  wxCheckBox* m_DlgDel_Chk_Data;
-  wxCheckBox* m_DlgDel_Chk_table;
-  wxCheckBox* m_DlgDel_Chk_Vacuum;
-  wxCheckListBox* m_DlgDel_ListTables;
+    wxCheckBox* m_DlgDel_Chk_Data;
+    wxCheckBox* m_DlgDel_Chk_table;
+    wxCheckBox* m_DlgDel_Chk_Vacuum;
+    wxCheckListBox* m_DlgDel_ListTables;
 };
 
 #endif

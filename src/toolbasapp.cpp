@@ -20,7 +20,7 @@ toolbaseapp.cpp
 
 bool TBVApp::OnInit() {
     SetAppearance(Appearance::System);
-    TBVFrame *frame = new TBVFrame(NULL, _T("ToolBasView"), wxPoint(50, 50), wxSize(800, 600));
+    TBVFrame* frame = new TBVFrame(NULL, _T("ToolBasView"), wxPoint(50, 50), wxSize(800, 600));
     frame->Centre();
     frame->Show();
     return true;

@@ -69,5 +69,13 @@
     "allow_concurrent_runs": false,
     "reveal": "always",
     "save": "all"
+  },
+  {
+    "label": "Reformat all source files",
+    "command": "git ls-files '*.cpp' '*.h' | xargs clang-format -i",
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "allow_concurrent_runs": false,
+    "reveal": "always",
+    "save": "all"
   }
 ]

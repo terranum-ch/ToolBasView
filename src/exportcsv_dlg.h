@@ -36,24 +36,24 @@ const int ID_SELECT_CLEAR = wxID_HIGHEST + 4;
 const int ID_LIMIT_ENABLE = wxID_HIGHEST + 5;
 
 class ExportCSV_DLG : public wxDialog {
- private:
-  wxCheckListBox* m_ListTablesCtrl;
-  wxSpinCtrl* m_LimitRecordValueCtrl;
-  wxCheckBox* m_LimitRecordUse;
-  wxCheckBox* m_TableNameCtrl;
-  wxCheckBox* m_UnicodeExportCtrl;
+  private:
+    wxCheckListBox* m_ListTablesCtrl;
+    wxSpinCtrl* m_LimitRecordValueCtrl;
+    wxCheckBox* m_LimitRecordUse;
+    wxCheckBox* m_TableNameCtrl;
+    wxCheckBox* m_UnicodeExportCtrl;
 
-  DataBase* m_Database;
+    DataBase* m_Database;
 
-  void _CreateControls();
+    void _CreateControls();
 
-  void OnListSelect(wxCommandEvent& event);
-  void OnListClear(wxCommandEvent& event);
-  void OnOk(wxCommandEvent& event);
-  DECLARE_EVENT_TABLE();
+    void OnListSelect(wxCommandEvent& event);
+    void OnListClear(wxCommandEvent& event);
+    void OnOk(wxCommandEvent& event);
+    DECLARE_EVENT_TABLE();
 
- public:
-  ExportCSV_DLG(wxWindow* window, wxWindowID id, const wxString& title, DataBase* database);
-  virtual ~ExportCSV_DLG();
+  public:
+    ExportCSV_DLG(wxWindow* window, wxWindowID id, const wxString& title, DataBase* database);
+    virtual ~ExportCSV_DLG();
 };
 #endif

@@ -31,55 +31,55 @@
 #define SYMBOL_SEARCHSPATIALPOINT_DLG_POSITION wxDefaultPosition
 
 class SEARCHSPATIALPOINT_DLG : public wxDialog {
- private:
-  DECLARE_DYNAMIC_CLASS(SEARCHSPATIALPOINT_DLG)
-  DECLARE_EVENT_TABLE()
+  private:
+    DECLARE_DYNAMIC_CLASS(SEARCHSPATIALPOINT_DLG)
+    DECLARE_EVENT_TABLE()
 
-  DataBase* m_pDatabase;
-  GISDBProvider m_GISDB;
+    DataBase* m_pDatabase;
+    GISDBProvider m_GISDB;
 
-  void OnButtonClose(wxCommandEvent& event);
-  void OnIdleActivateButton(wxIdleEvent& event);
-  void OnButtonFind(wxCommandEvent& event);
+    void OnButtonClose(wxCommandEvent& event);
+    void OnIdleActivateButton(wxIdleEvent& event);
+    void OnButtonFind(wxCommandEvent& event);
 
-  bool IsControlFilled();
+    bool IsControlFilled();
 
-  wxString m_xvalue;
-  wxString m_yvalue;
+    wxString m_xvalue;
+    wxString m_yvalue;
 
- public:
-  SEARCHSPATIALPOINT_DLG();
-  SEARCHSPATIALPOINT_DLG(wxWindow* parent, DataBase* database, wxWindowID id = SYMBOL_SEARCHSPATIALPOINT_DLG_IDNAME,
-                         const wxString& caption = SYMBOL_SEARCHSPATIALPOINT_DLG_TITLE,
-                         const wxPoint& pos = SYMBOL_SEARCHSPATIALPOINT_DLG_POSITION,
-                         const wxSize& size = SYMBOL_SEARCHSPATIALPOINT_DLG_SIZE,
-                         long style = SYMBOL_SEARCHSPATIALPOINT_DLG_STYLE);
-  ~SEARCHSPATIALPOINT_DLG();
+  public:
+    SEARCHSPATIALPOINT_DLG();
+    SEARCHSPATIALPOINT_DLG(wxWindow* parent, DataBase* database, wxWindowID id = SYMBOL_SEARCHSPATIALPOINT_DLG_IDNAME,
+                           const wxString& caption = SYMBOL_SEARCHSPATIALPOINT_DLG_TITLE,
+                           const wxPoint& pos = SYMBOL_SEARCHSPATIALPOINT_DLG_POSITION,
+                           const wxSize& size = SYMBOL_SEARCHSPATIALPOINT_DLG_SIZE,
+                           long style = SYMBOL_SEARCHSPATIALPOINT_DLG_STYLE);
+    ~SEARCHSPATIALPOINT_DLG();
 
-  bool Create(wxWindow* parent, wxWindowID id = SYMBOL_SEARCHSPATIALPOINT_DLG_IDNAME,
-              const wxString& caption = SYMBOL_SEARCHSPATIALPOINT_DLG_TITLE,
-              const wxPoint& pos = SYMBOL_SEARCHSPATIALPOINT_DLG_POSITION,
-              const wxSize& size = SYMBOL_SEARCHSPATIALPOINT_DLG_SIZE,
-              long style = SYMBOL_SEARCHSPATIALPOINT_DLG_STYLE);
+    bool Create(wxWindow* parent, wxWindowID id = SYMBOL_SEARCHSPATIALPOINT_DLG_IDNAME,
+                const wxString& caption = SYMBOL_SEARCHSPATIALPOINT_DLG_TITLE,
+                const wxPoint& pos = SYMBOL_SEARCHSPATIALPOINT_DLG_POSITION,
+                const wxSize& size = SYMBOL_SEARCHSPATIALPOINT_DLG_SIZE,
+                long style = SYMBOL_SEARCHSPATIALPOINT_DLG_STYLE);
 
-  bool OpenDBGISData(const wxString& dbname, const wxString& table);
+    bool OpenDBGISData(const wxString& dbname, const wxString& table);
 
-  void Init();
+    void Init();
 
-  void CreateControls();
+    void CreateControls();
 
-  wxStaticText* m_DLGSS_Map_Xmin;
-  wxStaticText* m_DLGSS_Map_Xmax;
-  wxStaticText* m_DLGSS_Map_Ymin;
-  wxStaticText* m_DLGSS_Map_Ymax;
-  wxTextCtrl* m_DLGSS_coord_x;
-  wxTextCtrl* m_DLGSS_coord_y;
-  wxSlider* m_DLGSS_buffer;
-  wxStaticText* m_DLGSS_result_index;
-  wxStaticText* m_DLGSS_result_index_tm;
-  wxStaticText* m_DLGSS_result_status;
-  wxStaticText* m_DLGSS_result_status_tm;
-  wxButton* m_DLGSS_FindButton;
+    wxStaticText* m_DLGSS_Map_Xmin;
+    wxStaticText* m_DLGSS_Map_Xmax;
+    wxStaticText* m_DLGSS_Map_Ymin;
+    wxStaticText* m_DLGSS_Map_Ymax;
+    wxTextCtrl* m_DLGSS_coord_x;
+    wxTextCtrl* m_DLGSS_coord_y;
+    wxSlider* m_DLGSS_buffer;
+    wxStaticText* m_DLGSS_result_index;
+    wxStaticText* m_DLGSS_result_index_tm;
+    wxStaticText* m_DLGSS_result_status;
+    wxStaticText* m_DLGSS_result_status_tm;
+    wxButton* m_DLGSS_FindButton;
 };
 
 #endif
