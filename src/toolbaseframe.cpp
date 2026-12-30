@@ -233,7 +233,8 @@ void TBVFrame::_CreateControls() {
                                     .Floatable(false)
                                     .Row(1)
                                     .Position(0)
-                                    .BestSize(wxSize(-1, 0))
+                                    .BestSize(FromDIP(wxSize(-1, 160)))
+                                    .MinSize(FromDIP(wxSize(-1, 100)))
                                     .Layer(0));
 
     wxBoxSizer* bSizer6;
@@ -333,7 +334,8 @@ void TBVFrame::_CreateControls() {
                                   .RightDockable(false)
                                   .Floatable(false)
                                   .Row(0)
-                                  .BestSize(wxSize(-1, 0)));
+                                  .BestSize(FromDIP(wxSize(-1, 100)))
+                                  .MinSize(FromDIP(wxSize(-1, 60))));
 
     wxBoxSizer* bSizer8;
     bSizer8 = new wxBoxSizer(wxVERTICAL);
