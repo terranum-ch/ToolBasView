@@ -18,21 +18,11 @@ add_executable(UnitTests
         main.cpp
         test.cpp )
 #         $<TARGET_OBJECTS:${PROJECT_NAME}_lib>)
-target_link_libraries(UnitTests ${CONAN_LIBS} "${PROJECT_NAME}_lib")
+find_package(GTest REQUIRED CONFIG)
+target_link_libraries(UnitTests "${PROJECT_NAME}_lib" GTest::gtest)
 add_test(NAME test COMMAND UnitTests)
 
 # suppressing warning for missing PDB files for linked libs
 if (MSVC)
     set_target_properties(UnitTests PROPERTIES LINK_FLAGS "/ignore:4099")
 endif ()
-
-# Install step for linking *dylib to the executable_path (not a bundle here)
-IF (APPLE)
-    add_custom_command(
-            TARGET UnitTests
-            POST_BUILD
-            COMMAND install_name_tool -change @rpath/libgdal.30.dylib @executable_path/libgdal.30.dylib bin/UnitTests
-            COMMENT "Installing GDAL library for Unit testing"
-            WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
-    )
-ENDIF (APPLE)
