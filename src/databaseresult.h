@@ -31,7 +31,7 @@
 
 class DataBaseResult {
   private:
-    MYSQL_RES** m_ResultSet;
+    MYSQL_RES* m_ResultSet;
     MYSQL_ROW m_Row;
     MYSQL_FIELD* m_Field;
     long m_RowIndex;
@@ -42,8 +42,12 @@ class DataBaseResult {
 
   public:
     DataBaseResult();
-    DataBaseResult(MYSQL_RES** results);
-    void Create(MYSQL_RES** results);
+    DataBaseResult(const DataBaseResult&) = delete;
+    DataBaseResult& operator=(const DataBaseResult&) = delete;
+
+    /// Takes the ownership of the results
+    void Create(MYSQL_RES* results);
+    void Clear();
     ~DataBaseResult();
 
     bool HasResults();

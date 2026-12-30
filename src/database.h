@@ -61,6 +61,7 @@ class DataBase {
     MYSQL_RES* m_MySQLRes;
     wxString m_DBName;
     wxString m_DBPath;
+    wxString m_DataDir;  // server directory, set once when the library is started
     wxString m_ErrMsgPath;
 
     // functions
@@ -69,6 +70,11 @@ class DataBase {
     bool DBIsDataBaseReady();
     bool DBGetNextRecord(MYSQL_ROW& record);
     bool DBResultsNotNull();
+    bool DBPrepareOpen(const wxString& datadir);
+    bool DBConnect();
+    bool DBRunQuery(const wxString& query, MYSQL_RES** result, wxString& error);
+    static bool DBIsSimpleName(const wxString& name);
+    static wxString DBQuoteDatabaseName(const wxString& name);
 
   protected:
   public:
@@ -97,6 +103,7 @@ class DataBase {
     long DataBaseGetAffectedRows();
 
     // query transformations
+    static wxString DataBaseQuoteName(const wxString& name);
     static bool DataBaseStringEscapeQuery(const wxString& query, wxString& results);
 
     // results operations

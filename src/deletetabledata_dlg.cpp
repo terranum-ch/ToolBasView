@@ -138,12 +138,14 @@ void DELETETABLEDATA_DLG::OnPressOK(wxCommandEvent& event) {
     for (unsigned j = 0; j < m_SelectedTables.GetCount(); j++) {
         // do we have to delete the data
         if (m_DlgDel_Chk_Data->IsChecked()) {
-            sSentence.Append(wxString::Format(_T("DELETE FROM %s; "), (m_SelectedTables.Item(j)).c_str()));
+            sSentence.Append(
+                wxString::Format(_T("DELETE FROM %s; "), DataBase::DataBaseQuoteName(m_SelectedTables.Item(j))));
         }
 
         // do we have to drop the tables
         if (m_DlgDel_Chk_table->IsChecked()) {
-            sSentence.Append(wxString::Format(_T("DROP TABLE %s; "), (m_SelectedTables.Item(j)).c_str()));
+            sSentence.Append(
+                wxString::Format(_T("DROP TABLE %s; "), DataBase::DataBaseQuoteName(m_SelectedTables.Item(j))));
         }
     }
 
@@ -155,8 +157,8 @@ void DELETETABLEDATA_DLG::OnPressOK(wxCommandEvent& event) {
     }
 
     // finaly process the request
-    if (m_pDatabase->DataBaseQuery(sSentence) != 0) {
-        wxLogDebug(_T("Error processing delete query..."));
+    if (!sSentence.IsEmpty() && m_pDatabase->DataBaseQueryNoResults(sSentence) == false) {
+        wxLogError(_("Deleting data failed!"));
     }
     wxLogDebug(sSentence);
 

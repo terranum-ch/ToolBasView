@@ -543,6 +543,7 @@ bool TBVFrame::_OpenDatabase(const wxString& path) {
 
     // clear all the controls.
     ClearCtrls();
+    m_QueryResults.Clear();
     if (myDbFileName.IsOk() == false) {
         wxLogError(_T("Incorrect path"));
         return false;
@@ -708,7 +709,8 @@ void TBVFrame::OnDatabaseOperation(wxCommandEvent& event) {
     wxArrayString myResults;
     if (myDlg.GetCheck() == true) {
         for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            if (m_Database.DataBaseQuery(_T("CHECK TABLE ") + myTables[i], true) == false) {
+            if (m_Database.DataBaseQuery(_T("CHECK TABLE ") + DataBase::DataBaseQuoteName(myTables[i]), true) ==
+                false) {
                 return;
             }
             myResults.Clear();
@@ -725,7 +727,8 @@ void TBVFrame::OnDatabaseOperation(wxCommandEvent& event) {
 
     if (myDlg.GetOptimize() == true) {
         for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            if (m_Database.DataBaseQuery(_T("OPTIMIZE TABLE ") + myTables[i], true) == false) {
+            if (m_Database.DataBaseQuery(_T("OPTIMIZE TABLE ") + DataBase::DataBaseQuoteName(myTables[i]), true) ==
+                false) {
                 return;
             }
             myResults.Clear();
@@ -744,7 +747,8 @@ void TBVFrame::OnDatabaseOperation(wxCommandEvent& event) {
 
     if (myDlg.GetRepair() == true) {
         for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            if (m_Database.DataBaseQuery(_T("REPAIR TABLE ") + myTables[i], true) == false) {
+            if (m_Database.DataBaseQuery(_T("REPAIR TABLE ") + DataBase::DataBaseQuoteName(myTables[i]), true) ==
+                false) {
                 return;
             }
             myResults.Clear();
@@ -803,10 +807,18 @@ void TBVFrame::OnDoubleClickListe(wxTreeEvent& event) {
     unsigned int i;  // loop
 
     wxTreeItemId myItemID = event.GetItem();
+    // the root is the database, not a table
+    if (myItemID == m_TreeCtrl->GetRootItem()) {
+        event.Skip();
+        return;
+    }
+
     // get the table name
     wxString myTempString = m_TreeCtrl->GetItemText(myItemID);
-    if (!m_Database.DataBaseQuery(_T("SHOW COLUMNS FROM ") + myTempString)) {
-        wxLogError(_("Building query failed!"));
+    const wxString myTableName = DataBase::DataBaseQuoteName(myTempString);
+    if (!m_Database.DataBaseQuery(_T("SHOW COLUMNS FROM ") + myTableName)) {
+        wxLogError(_("Error reading the table '%s'"), myTempString);
+        return;
     }
     m_Database.DataBaseGetResults(myFieldArray);
 
@@ -825,7 +837,7 @@ void TBVFrame::OnDoubleClickListe(wxTreeEvent& event) {
         }
 
         // get the data....
-        if (m_Database.DataBaseQuery(_T("SELECT * FROM ") + myTempString)) {
+        if (m_Database.DataBaseQuery(_T("SELECT * FROM ") + myTableName)) {
             wxLogMessage(_("Reading table '%s' OK"), myTempString.c_str());
 
             int iArrayCount = 0;
@@ -876,7 +888,7 @@ void TBVFrame::OnExportStructureToClipboard(wxCommandEvent& event) {
         myClipboardTxt.Append(_T("-- DATABASE STRUCTURE --\n"));
         wxLogMessage(_("Exporting structure to clipboard..."));
         for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            myQuery = wxString::Format(_T("SHOW CREATE TABLE %s"), myTables.Item(i));
+            myQuery = _T("SHOW CREATE TABLE ") + DataBase::DataBaseQuoteName(myTables.Item(i));
             if (m_Database.DataBaseQuery(myQuery) == false) {
                 wxLogError(_("Getting table structure for '%s' failed!"), myTables.Item(i));
                 continue;
@@ -897,7 +909,7 @@ void TBVFrame::OnExportStructureToClipboard(wxCommandEvent& event) {
         wxLogMessage(_("Exporting data to clipboard..."));
         myClipboardTxt.Append(_T("-- DATABASE DATA --\n\n"));
         for (unsigned int i = 0; i < myTables.GetCount(); i++) {
-            myQuery = wxString::Format(_T("SELECT * FROM %s"), myTables.Item(i));
+            myQuery = _T("SELECT * FROM ") + DataBase::DataBaseQuoteName(myTables.Item(i));
             if (m_Database.DataBaseQuery(myQuery) == false) {
                 wxLogError(_("Getting table data for '%s' failed!"), myTables.Item(i));
                 continue;
@@ -911,7 +923,7 @@ void TBVFrame::OnExportStructureToClipboard(wxCommandEvent& event) {
             for (long r = 0; r < myResult.GetRowCount(); r++) {
                 wxString myText = wxEmptyString;
                 myResult.NextRow();
-                myText = wxString::Format(_("INSERT INTO %s VALUES("), myTables.Item(i));
+                myText = _T("INSERT INTO ") + DataBase::DataBaseQuoteName(myTables.Item(i)) + _T(" VALUES(");
                 for (int c = 0; c < myResult.GetColCount(); c++) {
                     if (myResult.IsTextField(c) == true) {
                         wxString myColValue;
@@ -958,19 +970,22 @@ void TBVFrame::OnExportStructureToClipboard(wxCommandEvent& event) {
 
 void TBVFrame::OnNewDataBase(wxCommandEvent& event) {
     wxLogMessage(_("New database"));
-    NEWDBASE_OP2* myDlg = new NEWDBASE_OP2(this, -1, _("Create a new database"), wxDefaultPosition, wxDefaultSize);
-    myDlg->CenterOnParent();
-    if (myDlg->ShowModal() == wxID_OK) {
+    NEWDBASE_OP2 myDlg(this, -1, _("Create a new database"), wxDefaultPosition, wxDefaultSize);
+    myDlg.CenterOnParent();
+    if (myDlg.ShowModal() == wxID_OK) {
         // clean the tree ctrl
         ClearCtrls();
+        m_QueryResults.Clear();
 
         // create realy the database...
-        m_Database.DataBaseCreateNew(myDlg->m_DLG_DB_PATH, myDlg->m_DLG_DB_NAME);
-
-        wxLogMessage(_("Database '%s' created OK"), myDlg->m_DLG_DB_NAME.c_str());
+        if (m_Database.DataBaseCreateNew(myDlg.m_DLG_DB_PATH, myDlg.m_DLG_DB_NAME) == false) {
+            wxLogError(_("Creating database '%s' failed!"), myDlg.m_DLG_DB_NAME);
+            return;
+        }
+        wxLogMessage(_("Database '%s' created OK"), myDlg.m_DLG_DB_NAME);
 
         // add database name
-        TreeAddItem((myDlg->m_DLG_DB_NAME), 0);
+        TreeAddItem(myDlg.m_DLG_DB_NAME, 0);
     }
 }
 
@@ -981,8 +996,7 @@ void TBVFrame::OnDisplayStatistics(wxCommandEvent& event) {
     wxString mysNumberTables = _T("Unkhown");
     if (!m_Database.DataBaseQuery(_T("SELECT COUNT(*) AS number_of_tables ")
                                   _T("FROM information_schema.tables ")
-                                  _T("WHERE table_schema = \"") +
-                                  m_Database.DataBaseGetName() + _T("\""))) {
+                                  _T("WHERE table_schema = DATABASE()"))) {
         wxLogError(_("Building query failed!"));
     }
     if (m_Database.DataBaseGetNextResult(myiNumberTables) == true)
@@ -1078,13 +1092,15 @@ void TBVFrame::OnImportTXTFile(wxCommandEvent& event) {
     }
 
     wxFileName myTxtFileName(myOpenDlg.GetPath());
+    const wxString myTableName = DataBase::DataBaseQuoteName(myTxtFileName.GetName());
     wxString myQueryCols = wxEmptyString;
     for (unsigned int i = 0; i < myFirstLine.GetCount(); i++) {
-        myQueryCols.Append(wxString::Format(_T("`%s` VARCHAR(1000) NULL DEFAULT NULL,"), myFirstLine.Item(i)));
+        myQueryCols.Append(wxString::Format(_T("%s VARCHAR(1000) NULL DEFAULT NULL,"),
+                                            DataBase::DataBaseQuoteName(myFirstLine.Item(i))));
     }
     myQueryCols.RemoveLast();
-    wxString myQuery = wxString::Format(_T("CREATE TABLE `%s` (%s) ENGINE=MyISAM  DEFAULT CHARSET=utf8;"),
-                                        myTxtFileName.GetName(), myQueryCols);
+    wxString myQuery = wxString::Format(_T("CREATE TABLE %s (%s) ENGINE=MyISAM  DEFAULT CHARSET=utf8;"), myTableName,
+                                        myQueryCols);
 
     if (m_Database.DataBaseQueryNoResults(myQuery) == false) {
         wxLogMessage(myQuery);
@@ -1104,7 +1120,7 @@ void TBVFrame::OnImportTXTFile(wxCommandEvent& event) {
             continue;
         }
 
-        wxString myInsQuery = wxString::Format(_T("INSERT INTO `%s` VALUES ("), myTxtFileName.GetName());
+        wxString myInsQuery = wxString::Format(_T("INSERT INTO %s VALUES ("), myTableName);
         for (unsigned int i = 0; i < myLineContent.GetCount(); i++) {
             wxString myItem = myLineContent.Item(i);
             if (myItem.IsEmpty() == true) {
@@ -1163,7 +1179,7 @@ void TBVFrame::OnUpdateUIBtnRun(wxUpdateUIEvent& event) {
 }
 
 void TBVFrame::OnUpdateUIBtnShowResults(wxUpdateUIEvent& event) {
-    event.Enable(m_Database.DataBaseHasResults());
+    event.Enable(m_QueryResults.HasResults());
 }
 
 void TBVFrame::OnUpdateUIBtnHistory(wxUpdateUIEvent& event) {
@@ -1219,8 +1235,9 @@ void TBVFrame::OnBtnRun(wxCommandEvent& event) {
 
     wxBusyCursor myBusyCursor;
     // if results, destroy them
-    if (m_Database.DataBaseHasResults() == true) {
-        m_Database.DataBaseClearResults();
+    m_Database.DataBaseClearResults();
+    if (m_QueryResults.HasResults() == true) {
+        m_QueryResults.Clear();
         wxLogWarning(_("Results of last query where automatically cleared"));
     }
 
@@ -1237,6 +1254,8 @@ void TBVFrame::OnBtnRun(wxCommandEvent& event) {
         myComment = _("Query passed OK, no results");
         if (m_Database.DataBaseHasResults() == true) {
             myComment = _("Query passed OK");
+            // free the database for other operations until the results are displayed
+            m_Database.DataBaseGetResults(&m_QueryResults);
         }
     }
 
@@ -1245,7 +1264,8 @@ void TBVFrame::OnBtnRun(wxCommandEvent& event) {
 }
 
 void TBVFrame::OnBtnShowResults(wxCommandEvent& event) {
-    Results_DLG* myDlg = new Results_DLG(this, &m_Database, m_QueryTxtCtrl->GetValue());
+    Results_DLG* myDlg = new Results_DLG(this, m_QueryResults, m_QueryTxtCtrl->GetValue());
+    m_QueryResults.Clear();
     myDlg->Show();
 }
 

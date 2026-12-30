@@ -18,6 +18,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Query list: moving a category onto a query keeps its content, moving a category into itself is refused.
 - Importing spatial data: no more crash when the file can't be opened, paths with accents are supported.
 - Reading a NULL value as a number no longer crashes.
+- Errors are now reported for all the statements when running multiple statements, not only for the first one.
+- Tables can be opened when the results of the last query weren't displayed.
+- Creating a database in the directory of the opened database works, and failures are reported.
+- Trying to open a missing database no longer prevents opening the other ones.
+- Supporting reserved words and special characters in table names, and in the directory name of the opened database.
 
 
 ## [1.5.266 - 2025-06-27]

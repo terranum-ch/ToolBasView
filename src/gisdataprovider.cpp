@@ -307,7 +307,7 @@ OGREnvelope* GISDBProvider::GISGetExtend() {
     tmArrayULong row_length;
 
     // query for the geometry enveloppe for all lines
-    wxString sSentence = _T("SELECT Envelope(OBJECT_GEOMETRY) FROM ") + m_LayerName;
+    wxString sSentence = _T("SELECT Envelope(OBJECT_GEOMETRY) FROM ") + DataBase::DataBaseQuoteName(m_LayerName);
     wxLogDebug(m_LayerName);
     if (m_pActiveDB->DataBaseQuery(sSentence) == false) {
         wxLogDebug(_T("Error computing extend"));
@@ -351,7 +351,7 @@ OGREnvelope* GISDBProvider::GISGetExtend() {
 }
 
 long GISDBProvider::GISGetFeatureCount() {
-    wxString sSentence = wxString::Format(_T("SELECT  COUNT(*) FROM %s"), m_LayerName.c_str());
+    wxString sSentence = wxString::Format(_T("SELECT  COUNT(*) FROM %s"), DataBase::DataBaseQuoteName(m_LayerName));
     long iRetVal = wxNOT_FOUND;
     if (m_pActiveDB->DataBaseQuery(sSentence)) {
         m_pActiveDB->DataBaseGetNextResult(iRetVal);
@@ -421,7 +421,8 @@ bool GISDBProvider::GISComputeBoundingBox(wxString wktstring, OGREnvelope* envel
 
 // array string is not used for mysql
 bool GISDBProvider::GISComputeIndex(const wxArrayString& fields, const wxString& table) {
-    wxString sSentence = wxString::Format(_T("CREATE SPATIAL INDEX sp_index ON %s (OBJECT_GEOMETRY);"), table.c_str());
+    wxString sSentence = wxString::Format(_T("CREATE SPATIAL INDEX sp_index ON %s (OBJECT_GEOMETRY);"),
+                                          DataBase::DataBaseQuoteName(table));
 
     // process the query and return true if ok
     if (m_pActiveDB->DataBaseQueryNoResults(sSentence) == true) {
@@ -470,7 +471,7 @@ bool GISDBProvider::GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, b
         sSentence.Append(
             wxString::Format(_T("INSERT INTO %s")
                              _T(" VALUES (-1, GeomFromText('%s')); "),
-                             m_LayerName.c_str(), featurelist.Item(i).c_str()));
+                             DataBase::DataBaseQuoteName(m_LayerName), featurelist.Item(i).c_str()));
     }
 
     // wxLogDebug(sSentence);
@@ -560,7 +561,7 @@ bool GISDBProvider::GISSetSpatialFilter(const wxString& table, OGRGeometry* enve
     wxString sSentence = wxString::Format(
         _T("SELECT * FROM %s WHERE ")
         _T("MBRIntersects(GeomFromText('%s'),OBJECT_GEOMETRY)"),
-        table.c_str(), sExport.c_str());
+        DataBase::DataBaseQuoteName(table), sExport.c_str());
 
     if (m_pActiveDB->DataBaseQuery(sSentence)) {
         return TRUE;

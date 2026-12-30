@@ -144,21 +144,47 @@ wxString DataBase::DataBaseGetLastError() {
     return wxString::Format(_("MySQL Error : %s"), wxString(mysql_error(m_MySQL)));
 }
 
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// @brief Start the library if needed (only done once in the program lifetime) and check that the
+/// datadir is the one used for starting the library (MariaDB limitation)
+////////////////////////////////////////////////////////////////////////////////////////////////////
+bool DataBase::DBPrepareOpen(const wxString& datadir) {
+    if (!m_IsLibraryStarted) {
+        m_IsLibraryStarted = DBLibraryInit(datadir);
+        if (m_IsLibraryStarted) {
+            m_DataDir = datadir;
+        }
+        return m_IsLibraryStarted;
+    }
+
+    // same directory, with or without the last separator
+    if (!wxFileName::DirName(datadir).SameAs(wxFileName::DirName(m_DataDir))) {
+        wxLogError(_("Unable to use a database in another path than: '%s'\nrestart the program!"), m_DataDir);
+        return false;
+    }
+    return true;
+}
+
+bool DataBase::DBConnect() {
+    if (!m_IsDatabaseOpened) {
+        // without database name: a failed connection can't be used anymore
+        if (mysql_real_connect(m_MySQL, NULL, NULL, NULL, NULL, 3309, NULL, CLIENT_MULTI_STATEMENTS) == NULL) {
+            wxLogError(DataBaseGetLastError());
+            return false;
+        }
+        m_IsDatabaseOpened = true;
+    }
+    return true;
+}
+
 bool DataBase::DataBaseCreateNew(const wxString& datadir, const wxString& name) {
+    DataBaseClearResults();
     m_IsDatabaseConnected = false;
     m_DBName = wxEmptyString;
 
-    // init the library if needed (only done once in the program lifetime)
-    if (!m_IsLibraryStarted) {
-        m_IsLibraryStarted = DBLibraryInit(datadir);
-        if (!m_IsLibraryStarted) {
-            return false;
-        }
-    }
-
-    // check that datadir didn't change from the first initialization (MariaDB limitation)
-    if (m_DBPath != wxEmptyString && datadir != m_DBPath) {
-        wxLogError(_("Unable to create a database in another path than: '%s'\nrestart the program!"), m_DBPath);
+    // the directory created by MariaDB has another name if there are other characters
+    if (!DBIsSimpleName(name)) {
+        wxLogError(_("Incorrect database name: '%s'. Use only letters without accents, digits and '_'"), name);
         return false;
     }
 
@@ -169,20 +195,14 @@ bool DataBase::DataBaseCreateNew(const wxString& datadir, const wxString& name) 
         return false;
     }
 
-    if (!m_IsDatabaseOpened) {
-        if (mysql_real_connect(m_MySQL, NULL, NULL, NULL, (const char*)wxEmptyString, 3309, NULL,
-                               CLIENT_MULTI_STATEMENTS) == NULL) {
-            wxLogError(DataBaseGetLastError());
-            return false;
-        }
-        m_IsDatabaseOpened = true;
+    if (!DBPrepareOpen(datadir) || !DBConnect()) {
+        return false;
     }
 
     m_IsDatabaseConnected = true;
-    wxString myDBNewQuery(name);
-    myDBNewQuery.Prepend(_T("CREATE DATABASE "));
-    myDBNewQuery.Append(_T(" DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;"));
-    if (DataBaseQueryNoResults(myDBNewQuery) == false) {
+    if (!DataBaseQueryNoResults("CREATE DATABASE " + DBQuoteDatabaseName(name) +
+                                " DEFAULT CHARACTER SET utf8 COLLATE utf8_general_ci;")) {
+        m_IsDatabaseConnected = false;
         wxLogError(_("Error creating database : ") + name);
         return false;
     }
@@ -193,49 +213,33 @@ bool DataBase::DataBaseCreateNew(const wxString& datadir, const wxString& name) 
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 /// @brief Open a mysql / mariadb database
 ///  This function performs the following work:
-/// 1. Initialize the mysql library if necessary (will be done only once).
-/// 2. Check that the path (datadir) is not empty and is not different from the previous one
+/// 1. Check that the database exists
+/// 2. Initialize the mysql library if necessary (will be done only once) or check that the path (datadir)
+///    is not different from the previous one
 /// 3. Close a possible connection and make a new connection.
 ///    @param[out] bool  return true if opening is working
 ///    @param[in] datadir  path of the database (only one path is working for the whole program, mariadb limitation)
 ///    @param[in] name name of the database
 ////////////////////////////////////////////////////////////////////////////////////////////////////
 bool DataBase::DataBaseOpen(const wxString& datadir, const wxString& name) {
+    DataBaseClearResults();
     m_IsDatabaseConnected = false;
     m_DBName = wxEmptyString;
 
-    // init the library if needed (only done once in the program lifetime)
-    if (!m_IsLibraryStarted) {
-        m_IsLibraryStarted = DBLibraryInit(datadir);
-        if (!m_IsLibraryStarted) {
-            return false;
-        }
-    }
-
-    // check that datadir didn't change from the first initialization (MariaDB limitation)
-    if (m_DBPath != wxEmptyString && datadir != m_DBPath) {
-        wxLogError(_("Unable to open a database in another path than: '%s'\nrestart the program!"), m_DBPath);
-        return false;
-    }
-
-    // check if database path exists
+    // check if database path exists (before starting the library: the datadir can't be changed afterwards)
     wxFileName mydb_path(datadir, name);
     if (!mydb_path.Exists()) {
         wxLogError(_("Database: '%s' didn't exists!"), mydb_path.GetFullPath());
         return false;
     }
 
-    if (!m_IsDatabaseOpened) {
-        if (mysql_real_connect(m_MySQL, NULL, NULL, NULL, (const char*)name.mb_str(wxConvUTF8), 3309, NULL,
-                               CLIENT_MULTI_STATEMENTS) == NULL) {
-            wxLogError(DataBaseGetLastError());
-            return false;
-        }
-        m_IsDatabaseOpened = true;
+    if (!DBPrepareOpen(datadir) || !DBConnect()) {
+        return false;
     }
 
     m_IsDatabaseConnected = true;
-    if (!DataBaseQueryNoResults(wxString::Format("USE %s", name))) {
+    if (!DataBaseQueryNoResults("USE " + DBQuoteDatabaseName(name))) {
+        m_IsDatabaseConnected = false;
         return false;
     }
     wxLogDebug(_("Opening database : ") + name);
@@ -247,7 +251,7 @@ bool DataBase::DataBaseOpen(const wxString& datadir, const wxString& name) {
 bool DataBase::DataBaseDelete() {
     if (DBIsDataBaseReady() == false) return false;
     wxLogMessage(_T("DROP DATABASE ") + DataBaseGetName());
-    if (DataBaseQuery(_T("DROP DATABASE ") + DataBaseGetName()) == false) return false;
+    if (DataBaseQuery(_T("DROP DATABASE ") + DBQuoteDatabaseName(DataBaseGetName())) == false) return false;
 
     long ldeltables = wxNOT_FOUND;
     if (DataBaseGetNextResult(ldeltables) == true) {
@@ -553,7 +557,9 @@ bool DataBase::DataBaseGetResults(DataBaseResult* results) {
 
     wxASSERT(results);
     wxASSERT(m_MySQLRes);
-    results->Create(&m_MySQLRes);
+    // results are now owned by DataBaseResult, other queries can be run
+    results->Create(m_MySQLRes);
+    m_MySQLRes = NULL;
     return true;
 }
 
@@ -571,16 +577,16 @@ bool DataBase::DataBaseQueryNoResults(const wxString& query, bool logerror) {
         return false;
     }
 
-    if (mysql_query(m_MySQL, query.mb_str(wxConvUTF8)) != 0) {
+    wxString error;
+    if (!DBRunQuery(query, &m_MySQLRes, error)) {
         if (logerror == true) {
-            wxLogError(DataBaseGetLastError());
+            wxLogError(error);
         } else {
-            wxLogMessage(DataBaseGetLastError());
+            wxLogMessage(error);
         }
         return false;
     }
 
-    m_MySQLRes = mysql_store_result(m_MySQL);
     DataBaseClearResults();
     return true;
 }
@@ -594,14 +600,57 @@ bool DataBase::DataBaseQuery(const wxString& query, bool logerror) {
         return false;
     }
 
-    if (mysql_query(m_MySQL, query.mb_str(wxConvUTF8)) != 0) {
+    wxString error;
+    if (!DBRunQuery(query, &m_MySQLRes, error)) {
         if (logerror == true) {
-            wxLogError(DataBaseGetLastError());
+            wxLogError(error);
         }
         return false;
     }
-    m_MySQLRes = mysql_store_result(m_MySQL);
     return true;
+}
+
+////////////////////////////////////////////////////////////////////////////////////////////////////
+/// @brief Run one or multiple statements and check the errors of all of them
+///    @param[in] query one or multiple statements separated by ;
+///    @param[out] result first result set returned by the statements, NULL if there are no results
+///    @param[out] error message if one statement failed (the following statements aren't executed)
+///    @return true if all the statements were executed
+////////////////////////////////////////////////////////////////////////////////////////////////////
+bool DataBase::DBRunQuery(const wxString& query, MYSQL_RES** result, wxString& error) {
+    *result = NULL;
+    int statement = 1;
+    bool is_ok = mysql_query(m_MySQL, query.mb_str(wxConvUTF8)) == 0;
+    while (is_ok) {
+        MYSQL_RES* statement_result = mysql_store_result(m_MySQL);
+        if (statement_result == NULL && mysql_field_count(m_MySQL) > 0) {
+            is_ok = false;
+            break;
+        }
+
+        if (*result == NULL) {
+            *result = statement_result;
+        } else if (statement_result != NULL) {
+            mysql_free_result(statement_result);
+        }
+
+        // mysql_next_result() resets the number of affected rows: not called after the last statement
+        if (!mysql_more_results(m_MySQL)) {
+            return true;
+        }
+        statement++;
+        is_ok = mysql_next_result(m_MySQL) == 0;
+    }
+
+    error = DataBaseGetLastError();
+    if (statement > 1) {
+        error << "\n" << wxString::Format(_("Statement %d failed, the previous ones were executed"), statement);
+    }
+    if (*result != NULL) {
+        mysql_free_result(*result);
+        *result = NULL;
+    }
+    return false;
 }
 
 int DataBase::DataBaseQueriesNumber(const wxString& query) {
@@ -631,6 +680,29 @@ long DataBase::DataBaseGetAffectedRows() {
 
     myAffected = mysql_affected_rows(m_MySQL);
     return myAffected;
+}
+
+/// Quote a table or column name, needed for reserved words, spaces, etc.
+wxString DataBase::DataBaseQuoteName(const wxString& name) {
+    wxString quoted_name(name);
+    quoted_name.Replace("`", "``");
+    return "`" + quoted_name + "`";
+}
+
+/// Characters used as is by MariaDB for the name of the database directory
+bool DataBase::DBIsSimpleName(const wxString& name) {
+    for (wxUniChar c : name) {
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_')) {
+            return false;
+        }
+    }
+    return !name.IsEmpty();
+}
+
+/// The name of a database is the name of its directory: the #mysql50# prefix disables the encoding
+/// of the special characters (accents, spaces, ...) done by MariaDB.
+wxString DataBase::DBQuoteDatabaseName(const wxString& name) {
+    return DataBaseQuoteName(DBIsSimpleName(name) ? name : "#mysql50#" + name);
 }
 
 bool DataBase::DataBaseStringEscapeQuery(const wxString& query, wxString& results) {

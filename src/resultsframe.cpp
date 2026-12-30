@@ -14,10 +14,10 @@
  *                                                                         *
  ***************************************************************************/
 #include "resultsframe.h"
+
 #include <wx/toolbar.h>
 
 #include "Excel.h"
-#include "database.h"
 #include "databaseresult.h"
 #include "gridoperation.h"
 #include "toolbarbitmaps.h"
@@ -34,18 +34,16 @@ EVT_UPDATE_UI(ID_AUTOSIZE_COLUMN, Results_DLG::OnUpdateUIAutosize)
 EVT_UPDATE_UI(ID_AUTOSIZE_ROW, Results_DLG::OnUpdateUIAutosize)
 END_EVENT_TABLE()
 
-Results_DLG::Results_DLG(wxWindow* parent, DataBase* database, const wxString& query, wxWindowID id,
+Results_DLG::Results_DLG(wxWindow* parent, DataBaseResult& results, const wxString& query, wxWindowID id,
                          const wxString& title, const wxPoint& pos, const wxSize& size, long style)
     : wxFrame(parent, id, title, pos, size, style) {
-    m_DB = database;
     m_ResultDisplayed = false;
-    wxASSERT(m_DB);
     _CreateControls();
     _SetRandomPosition();
 
     m_QueryCtrl->SetValue(query);
 
-    _DisplayResults();
+    _DisplayResults(results);
 }
 
 Results_DLG::~Results_DLG() {
@@ -140,13 +138,7 @@ void Results_DLG::OnUpdateUIExport(wxUpdateUIEvent& event) {
     event.Enable(m_ResultDisplayed);
 }
 
-void Results_DLG::_DisplayResults() {
-    DataBaseResult myResult;
-    if (m_DB->DataBaseGetResults(&myResult) == false) {
-        wxLogError(_("Getting results failed!"));
-        return;
-    }
-
+void Results_DLG::_DisplayResults(DataBaseResult& myResult) {
     if (myResult.HasResults() == false) {
         wxLogMessage(_("No results returned by your request"));
         return;

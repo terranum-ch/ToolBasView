@@ -39,7 +39,7 @@ cd cmake-build-release/bin && ./UnitTests
 ./UnitTests --gtest_filter=TestDatabase.DataBaseOpen      # single test
 ```
 
-The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `QueryListFile` and opening files with `GISOgrProvider`: `DataBaseResult`, the export and the GUI have no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
+The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile` and opening files with `GISOgrProvider`: the export and the GUI have no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
 
 ## Formatting
 
@@ -55,9 +55,11 @@ git ls-files '*.cpp' '*.h' | xargs clang-format -i
 - **`TBVFrame`** (`toolbaseframe.cpp`) is the main window and the controller. It owns the single `DataBase`, the wxAUI panes (`main` grid, `toc` tables, `query`, `log`, `querylist`) and the menu and button handlers. Dialogs and `Results_DLG` windows receive a pointer to that `DataBase`.
 - **`DataBase`** (`database.cpp`) wraps the embedded MariaDB C API. Constraints to keep in mind:
   - A database is a folder; its parent folder is the server `datadir`. The library is initialized once with that `datadir`, so opening a database located in another parent folder fails until the program is restarted.
-  - One connection and one current result set (`m_MySQLRes`): a new query is refused until the previous results are cleared. After `DataBaseQuery()`, call `DataBaseClearResults()` once the results are read (the array versions of `DataBaseGetResults()` already do it). Use `DataBaseQueryNoResults()` for statements without results.
+  - One connection and one current result set (`m_MySQLRes`): a new query is refused until the previous results are cleared. After `DataBaseQuery()`, call `DataBaseClearResults()` once the results are read (`DataBaseGetResults()` already does it). Use `DataBaseQueryNoResults()` for statements without results.
+  - A query may contain multiple statements: the first result set is kept and an error in any statement makes the query fail (the previous statements were executed).
+  - Use `DataBase::DataBaseQuoteName()` for table and column names in queries.
   - `EMBEDDED_LIBRARY` must be defined, otherwise `mysql.h` renames the C API functions.
-- **`DataBaseResult`** gives typed access by row and column (text, number, `OGRGeometry`) to the current result set, through `DataBase::DataBaseGetResults(DataBaseResult*)`. Its destructor frees that result set and clears it in `DataBase`: no new query can run while it is alive.
+- **`DataBaseResult`** gives typed access by row and column (text, number, `OGRGeometry`) to a result set. `DataBase::DataBaseGetResults(DataBaseResult*)` transfers the ownership of the results: they can be kept while other queries run.
 - **`gisdataprovider.cpp`**: spatial import and search. `GISOgrProvider` reads shapefiles with GDAL/OGR, `GISDBProvider` reads and writes geometries in the database. Features go from one to the other as WKT, in batches (see `TBVFrame::OnSpatialDataAdd`).
 - **User data**: query history and query list are saved as `toolbasview_history.txt` and `toolbasview_querylist.txt` in the user's documents folder.
 - **Icons** are SVG strings in `toolbarbitmaps.cpp`, recoloured by the caller for dark mode.

@@ -103,6 +103,7 @@ class TBVFrame : public wxFrame {
     bool _OpenDatabase(const wxString& path);
 
     DataBase m_Database;
+    DataBaseResult m_QueryResults;  // results of the query panel, until displayed
     wxTreeCtrl* m_TreeCtrl;
     GridOperation* m_GridOp;
     wxGrid* m_GridCtrl;

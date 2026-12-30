@@ -25,32 +25,31 @@ DataBaseResult::DataBaseResult() {
     m_Field = NULL;
 }
 
-DataBaseResult::DataBaseResult(MYSQL_RES** results) {
-    Create(results);
+void DataBaseResult::Create(MYSQL_RES* results) {
+    Clear();
+    m_ResultSet = results;
+    if (m_ResultSet != NULL) {
+        m_Field = mysql_fetch_fields(m_ResultSet);
+    }
 }
 
-void DataBaseResult::Create(MYSQL_RES** results) {
+void DataBaseResult::Clear() {
+    if (m_ResultSet != NULL) {
+        mysql_free_result(m_ResultSet);
+    }
+    m_ResultSet = NULL;
     m_RowIndex = wxNOT_FOUND;
     m_RowLengths.Clear();
-    m_ResultSet = results;
-    m_Field = mysql_fetch_fields(*m_ResultSet);
     m_Row = NULL;
+    m_Field = NULL;
 }
 
 DataBaseResult::~DataBaseResult() {
-    if (m_ResultSet != NULL) {
-        mysql_free_result(*m_ResultSet);
-        *m_ResultSet = NULL;
-        m_ResultSet = NULL;
-    }
+    Clear();
 }
 
 bool DataBaseResult::HasResults() {
-    if (GetRowCount() <= 0) {
-        return false;
-    }
-
-    return true;
+    return m_ResultSet != NULL && GetRowCount() > 0;
 }
 
 int DataBaseResult::GetColCount() {
@@ -59,7 +58,7 @@ int DataBaseResult::GetColCount() {
         return wxNOT_FOUND;
     }
 
-    return mysql_num_fields(*m_ResultSet);
+    return mysql_num_fields(m_ResultSet);
 }
 
 long DataBaseResult::GetRowCount() {
@@ -68,7 +67,7 @@ long DataBaseResult::GetRowCount() {
         return wxNOT_FOUND;
     }
 
-    return mysql_num_rows(*m_ResultSet);
+    return mysql_num_rows(m_ResultSet);
 }
 
 bool DataBaseResult::GetColName(wxArrayString& fields) {
@@ -81,7 +80,7 @@ bool DataBaseResult::GetColName(wxArrayString& fields) {
     int num_fields = GetColCount();
     wxASSERT(num_fields != wxNOT_FOUND);
 
-    MYSQL_FIELD* pfields = mysql_fetch_fields(*m_ResultSet);
+    MYSQL_FIELD* pfields = mysql_fetch_fields(m_ResultSet);
     wxASSERT(pfields != NULL);
     for (int i = 0; i < num_fields; i++) {
         fields.Add(wxString(pfields[i].name, wxConvUTF8));
@@ -131,7 +130,7 @@ bool DataBaseResult::_GetRowLength() {
     }
 
     // if length wasn't computed
-    unsigned long* myLengths = mysql_fetch_lengths(*m_ResultSet);
+    unsigned long* myLengths = mysql_fetch_lengths(m_ResultSet);
     wxASSERT(myLengths != NULL);
 
     for (int i = 0; i < GetColCount(); i++) {
@@ -205,7 +204,7 @@ bool DataBaseResult::NextRow() {
         return false;
     }
 
-    m_Row = mysql_fetch_row(*m_ResultSet);
+    m_Row = mysql_fetch_row(m_ResultSet);
 
     if (!m_Row) {
         return false;
@@ -230,11 +229,11 @@ bool DataBaseResult::IsRowOk() {
 }
 
 bool DataBaseResult::GotoRow(long row) {
-    if (row >= (signed)mysql_num_rows(*m_ResultSet)) {
+    if (row >= (signed)mysql_num_rows(m_ResultSet)) {
         wxLogError(_("Row: %ld is outside the resultset!"), row);
         return false;
     }
 
-    mysql_data_seek(*m_ResultSet, row);
+    mysql_data_seek(m_ResultSet, row);
     return true;
 }

@@ -48,7 +48,7 @@ bool TableExport::ExportCSV(const wxString& tablename, const wxFileName& path, i
     }
 
     // get table data
-    wxString myQuery = "SELECT * FROM " + tablename;
+    wxString myQuery = "SELECT * FROM " + DataBase::DataBaseQuoteName(tablename);
     if (limit != wxNOT_FOUND) {
         myQuery.Append(wxString::Format(" LIMIT %d", limit));
     }

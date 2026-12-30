@@ -43,7 +43,7 @@ ChangeColumn_DLG::~ChangeColumn_DLG() {
 
 void ChangeColumn_DLG::_LoadColumnsIntoArray(wxArrayString& array) {
     array.Clear();
-    wxString myQuery = wxString::Format(_T("SHOW COLUMNS FROM `%s`"), m_TableName);
+    wxString myQuery = _T("SHOW COLUMNS FROM ") + DataBase::DataBaseQuoteName(m_TableName);
     if (m_Database->DataBaseQuery(myQuery) != false) {
         DataBaseResult myResult;
         m_Database->DataBaseGetResults(&myResult);
@@ -76,8 +76,9 @@ void ChangeColumn_DLG::_DoApplyChange() {
     myTypeName.Replace(_T("*"), _T(""));
 
     wxString myChangeTxt = myTypeName + m_OptionCtrl->GetValue() + _T(" NULL DEFAULT NULL");
-    wxString myQuery = wxString::Format(_T("ALTER TABLE `%s` MODIFY COLUMN `%s` %s;"), m_TableName, myColName,
-                                        myChangeTxt);
+    wxString myQuery = wxString::Format(_T("ALTER TABLE %s MODIFY COLUMN %s %s;"),
+                                        DataBase::DataBaseQuoteName(m_TableName),
+                                        DataBase::DataBaseQuoteName(myColName), myChangeTxt);
 
     if (m_Database->DataBaseQueryNoResults(myQuery) == false) {
         wxLogError(_("Changing columns type failed!"));

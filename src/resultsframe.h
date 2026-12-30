@@ -31,18 +31,17 @@ const int ID_EXPORT_EXCEL = wxID_HIGHEST + 17;
 const int ID_AUTOSIZE_COLUMN = wxID_HIGHEST + 18;
 const int ID_AUTOSIZE_ROW = wxID_HIGHEST + 20;
 
-class DataBase;
+class DataBaseResult;
 class Results_DLG : public wxFrame {
   private:
     wxGrid* m_GridCtrl;
     wxTextCtrl* m_QueryCtrl;
     wxAuiManager m_mgr;
-    DataBase* m_DB;
     bool m_ResultDisplayed;
 
     void _CreateControls();
     void _SetRandomPosition();
-    void _DisplayResults();
+    void _DisplayResults(DataBaseResult& results);
 
     // events
     void OnCloseResults(wxCloseEvent& event);
@@ -57,7 +56,7 @@ class Results_DLG : public wxFrame {
     DECLARE_EVENT_TABLE()
 
   public:
-    Results_DLG(wxWindow* parent, DataBase* database, const wxString& query, wxWindowID id = wxID_ANY,
+    Results_DLG(wxWindow* parent, DataBaseResult& results, const wxString& query, wxWindowID id = wxID_ANY,
                 const wxString& title = _("Results"), const wxPoint& pos = wxDefaultPosition,
                 const wxSize& size = wxSize(600, 480), long style = wxDEFAULT_FRAME_STYLE | wxTAB_TRAVERSAL);
     ~Results_DLG();

@@ -1,4 +1,5 @@
 #include "database.h"
+#include "databaseresult.h"
 #include "gtest/gtest.h"
 #include "ogr_geometry.h"
 #include "test_param.h"
@@ -314,4 +315,94 @@ TEST_F(TestDatabase, GetLastInsertID) {
     wxLogMessage(_T("Last inserted ID = %ld"), myIID);
     myIID = m_db->DataBaseGetLastInsertedID();
     ASSERT_TRUE(myIID != wxNOT_FOUND);
+}
+
+TEST_F(TestDatabase, MultipleStatements) {
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    ASSERT_TRUE(
+        m_db->DataBaseQueryNoResults("CREATE TEMPORARY TABLE multi (a INT); INSERT INTO multi VALUES (1); INSERT INTO "
+                                     "multi VALUES (2), (3); -- end"));
+
+    // errors of all the statements are detected
+    EXPECT_FALSE(m_db->DataBaseQueryNoResults("INSERT INTO multi VALUES (4); INSERT INTO not_existing VALUES (5)"));
+    EXPECT_FALSE(m_db->DataBaseQuery("SELECT * FROM multi; SELECT * FROM not_existing"));
+    EXPECT_FALSE(m_db->DataBaseHasResults());
+
+    // the first results are returned, the other ones don't block the next query
+    long value = 0;
+    ASSERT_TRUE(m_db->DataBaseQuery("INSERT INTO multi VALUES (6); SELECT COUNT(*) FROM multi; SELECT 100"));
+    ASSERT_TRUE(m_db->DataBaseGetNextResult(value));
+    EXPECT_EQ(value, 5);
+    m_db->DataBaseClearResults();
+
+    ASSERT_TRUE(m_db->DataBaseQueryNoResults("DELETE FROM multi WHERE a <= 3"));
+    EXPECT_EQ(m_db->DataBaseGetAffectedRows(), 3);
+    ASSERT_TRUE(m_db->DataBaseQueryNoResults("DROP TEMPORARY TABLE multi"));
+}
+
+TEST_F(TestDatabase, ResultsOwnership) {
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    DataBaseResult results;
+    EXPECT_FALSE(results.HasResults());
+    ASSERT_TRUE(m_db->DataBaseQuery("SELECT OBJECT_ID FROM generic_lines ORDER BY OBJECT_ID LIMIT 3"));
+    ASSERT_TRUE(m_db->DataBaseGetResults(&results));
+    EXPECT_FALSE(m_db->DataBaseHasResults());
+
+    // other queries can be run and don't change the results
+    wxArrayString columns;
+    ASSERT_TRUE(m_db->DataBaseQuery("SHOW COLUMNS FROM generic_lines"));
+    ASSERT_TRUE(m_db->DataBaseGetResults(columns));
+    EXPECT_EQ(columns[0], "OBJECT_ID");
+
+    EXPECT_TRUE(results.HasResults());
+    EXPECT_EQ(results.GetRowCount(), 3);
+    long value = 0;
+    ASSERT_TRUE(results.NextRow());
+    ASSERT_TRUE(results.GetValue(0, value));
+    EXPECT_EQ(value, 1);
+
+    // used again
+    ASSERT_TRUE(m_db->DataBaseQuery("SELECT 42"));
+    ASSERT_TRUE(m_db->DataBaseGetResults(&results));
+    ASSERT_TRUE(results.NextRow());
+    ASSERT_TRUE(results.GetValue(0, value));
+    EXPECT_EQ(value, 42);
+    results.Clear();
+    EXPECT_FALSE(results.HasResults());
+}
+
+TEST_F(TestDatabase, OpenClearsPendingResults) {
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    ASSERT_TRUE(m_db->DataBaseQuery("SELECT 1"));
+    EXPECT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+}
+
+TEST_F(TestDatabase, SamePathWithSeparator) {
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    EXPECT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH + wxFileName::GetPathSeparator(), "test_prj"));
+    EXPECT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+    // another path isn't supported
+    EXPECT_FALSE(m_db->DataBaseOpen(wxFileName::DirName(UNIT_TESTING_DATA_PATH).GetPath(), "test_prj2"));
+    EXPECT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, "test_prj"));
+}
+
+TEST_F(TestDatabase, SpecialNames) {
+    EXPECT_EQ(DataBase::DataBaseQuoteName("order"), "`order`");
+    EXPECT_EQ(DataBase::DataBaseQuoteName("a`b"), "`a``b`");
+
+    // names changed by MariaDB for the directory are refused
+    EXPECT_FALSE(m_db->DataBaseCreateNew(UNIT_TESTING_DATA_PATH, "new-refused"));
+    EXPECT_FALSE(m_db->DataBaseCreateNew(UNIT_TESTING_DATA_PATH, ""));
+
+    // but existing directories can be used
+    const wxString name = "new_with-dash";
+    wxFileName path(UNIT_TESTING_DATA_PATH, name);
+    if (!path.Exists()) {
+        ASSERT_TRUE(wxFileName::Mkdir(path.GetFullPath()));
+    }
+    ASSERT_TRUE(m_db->DataBaseOpen(UNIT_TESTING_DATA_PATH, name));
+    EXPECT_TRUE(m_db->DataBaseQueryNoResults("CREATE TABLE IF NOT EXISTS " + DataBase::DataBaseQuoteName("order x") +
+                                             " (a INT)"));
+    EXPECT_TRUE(m_db->DataBaseDelete());
+    EXPECT_FALSE(path.Exists());
 }
