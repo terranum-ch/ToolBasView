@@ -103,14 +103,11 @@ class ADDSPATIALDATA_DLG : public wxDialog {
     }
 
     /// Retrieves bitmap resources
-    wxBitmap GetBitmapResource(const wxString& name);
 
     /// Retrieves icon resources
-    wxIcon GetIconResource(const wxString& name);
     ////@end ADDSPATIALDATA_DLG member function declarations
 
     /// Should we show tooltips?
-    static bool ShowToolTips();
 
     ////@begin ADDSPATIALDATA_DLG member variables
     wxFilePickerCtrl* m_DLGAS_FileSelector;

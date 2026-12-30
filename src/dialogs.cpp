@@ -18,63 +18,7 @@
 // Include private header
 #include "dialogs.h"
 
-// Euro sign hack of the year
-#if wxUSE_UNICODE
-#define __WDR_EURO__ wxT("\u20ac")
-#else
-#if defined(__WXMAC__)
-#define __WDR_EURO__ wxT("\xdb")
-#elif defined(__WXMSW__)
-#define __WDR_EURO__ wxT("\x80")
-#else
-#define __WDR_EURO__ wxT("\xa4")
-#endif
-#endif
-
 // Implement window functions
-
-wxSizer* SQLPROCESS(wxWindow* parent, bool call_fit, bool set_sizer) {
-    wxBoxSizer* item0 = new wxBoxSizer(wxVERTICAL);
-
-    wxTextCtrl* item1 = new wxTextCtrl(parent, ID_TEXTCTRL, wxT(""), wxDefaultPosition, wxSize(600, 200),
-                                       wxTE_MULTILINE);
-    item0->Add(item1, 1, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
-
-    wxStaticBoxSizer* sbSizer1;
-    sbSizer1 = new wxStaticBoxSizer(new wxStaticBox(parent, wxID_ANY, _("Results")), wxHORIZONTAL);
-
-    wxStaticText* m_staticText1;
-    m_staticText1 = new wxStaticText(parent, ID_REQUEST_RESULT, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0);
-    sbSizer1->Add(m_staticText1, 1, wxALL | wxALIGN_CENTER_VERTICAL, 5);
-
-    wxButton* m_button1;
-    m_button1 = new wxButton(parent, ID_BTN_SHOWRESULTS, _("Show results..."), wxDefaultPosition, wxDefaultSize, 0);
-    sbSizer1->Add(m_button1, 0, wxALL | wxALIGN_CENTER_VERTICAL, 5);
-    m_button1->Enable(false);
-
-    // bSizer1->Add( sbSizer1, 1, wxEXPAND|wxALL, 5 );
-    item0->Add(sbSizer1, 0, wxEXPAND | wxALL, 5);
-    wxBoxSizer* item5 = new wxBoxSizer(wxHORIZONTAL);
-
-    wxButton* item61 = new wxButton(parent, ID_HISTORY, _("History..."), wxDefaultPosition, wxDefaultSize, 0);
-    item5->Add(item61, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 5);
-
-    wxButton* item6 = new wxButton(parent, ID_PROCESS, _("Execute SQL Code"), wxDefaultPosition, wxDefaultSize, 0);
-    item5->Add(item6, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 5);
-
-    wxButton* item7 = new wxButton(parent, wxID_CANCEL, _("Exit"), wxDefaultPosition, wxDefaultSize, 0);
-    item7->SetDefault();
-    item5->Add(item7, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 5);
-
-    item0->Add(item5, 0, wxALL | wxALIGN_RIGHT, 5);
-
-    if (set_sizer) {
-        parent->SetSizer(item0);
-        if (call_fit) item0->SetSizeHints(parent);
-    }
-
-    return item0;
-}
 
 wxSizer* NEWDBASE(wxWindow* parent, bool call_fit, bool set_sizer) {
     wxBoxSizer* item0 = new wxBoxSizer(wxVERTICAL);
@@ -114,39 +58,6 @@ wxSizer* NEWDBASE(wxWindow* parent, bool call_fit, bool set_sizer) {
     item9->Add(item11, 0, wxALIGN_CENTER | wxALL, 5);
 
     item0->Add(item9, 0, wxALIGN_RIGHT | wxALL, 5);
-
-    if (set_sizer) {
-        parent->SetSizer(item0);
-        if (call_fit) item0->SetSizeHints(parent);
-    }
-
-    return item0;
-}
-
-wxSizer* SHOWRESULT(wxWindow* parent, bool call_fit, bool set_sizer) {
-    wxBoxSizer* item0 = new wxBoxSizer(wxVERTICAL);
-
-    wxGrid* item1 = new wxGrid(parent, ID_GRID_PROCESS, wxDefaultPosition, wxSize(200, 160), wxWANTS_CHARS);
-    item1->CreateGrid(10, 10, wxGrid::wxGridSelectCells);
-    item0->Add(item1, 1, wxGROW, 5);
-
-    wxBoxSizer* bSizer2;
-    bSizer2 = new wxBoxSizer(wxHORIZONTAL);
-
-    wxStaticText* m_RowColInfoCtrl = new wxStaticText(parent, ID_COLROW_INFO, _T("columns: ----, rows: ----"));
-    bSizer2->Add(m_RowColInfoCtrl, 0, wxALL, 5);
-
-    bSizer2->Add(0, 0, 1, wxEXPAND, 5);
-
-    wxButton* m_button1;
-    m_button1 = new wxButton(parent, wxID_COPY, _("Copy Results"));
-    bSizer2->Add(m_button1, 0, wxALL, 5);
-
-    wxButton* m_button2;
-    m_button2 = new wxButton(parent, wxID_CANCEL, _("Exit Results"));
-    bSizer2->Add(m_button2, 0, wxALL, 5);
-
-    item0->Add(bSizer2, 0, wxEXPAND, 5);  // wxALIGN_RIGHT | wxALL, 5 );
 
     if (set_sizer) {
         parent->SetSizer(item0);

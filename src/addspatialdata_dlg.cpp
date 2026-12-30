@@ -167,30 +167,10 @@ void ADDSPATIALDATA_DLG::CreateControls() {
  * Should we show tooltips?
  */
 
-bool ADDSPATIALDATA_DLG::ShowToolTips() {
-    return true;
-}
-
 /*!
  * Get bitmap resources
  */
 
-wxBitmap ADDSPATIALDATA_DLG::GetBitmapResource(const wxString& name) {
-    // Bitmap retrieval
-    ////@begin ADDSPATIALDATA_DLG bitmap retrieval
-    wxUnusedVar(name);
-    return wxNullBitmap;
-    ////@end ADDSPATIALDATA_DLG bitmap retrieval
-}
-
 /*!
  * Get icon resources
  */
-
-wxIcon ADDSPATIALDATA_DLG::GetIconResource(const wxString& name) {
-    // Icon retrieval
-    ////@begin ADDSPATIALDATA_DLG icon retrieval
-    wxUnusedVar(name);
-    return wxNullIcon;
-    ////@end ADDSPATIALDATA_DLG icon retrieval
-}

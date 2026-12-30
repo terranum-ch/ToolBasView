@@ -293,36 +293,6 @@ wxString DataBase::DataBaseGetVersion() {
     return wxString(mysql_get_client_info(), wxConvUTF8);
 }
 
-/***************************************************************************/ /**
-  @brief Init internal variables for new thread
-  @details Call this function to init internal values for each new
-  thread.
-  @return TRUE if thread init success, FALSE in case of faillure. An
-  LogDebug message is also issued
-  @author Lucien Schreiber (c) CREALP 2008
-  @date 24 July 2008
-  *******************************************************************************/
-bool DataBase::DataBaseThreadInit() {
-    if (mysql_thread_init() == 0) {
-        return true;
-    } else {
-        // try to get the last error
-        wxLogError(DataBaseGetLastError());
-        return false;
-    }
-}
-
-/***************************************************************************/ /**
-  @brief End internal variables for new thread
-  @details Call this function for each thread you have called
-  DataBase::DataBaseNewThreadInit()
-  @author Lucien Schreiber (c) CREALP 2008
-  @date 24 July 2008
-  *******************************************************************************/
-void DataBase::DataBaseThreadEnd() {
-    mysql_thread_end();
-}
-
 bool DataBase::DataBaseHasResults() {
     if (DBResultsNotNull() == false) return false;
 
@@ -735,20 +705,6 @@ bool DataBase::DBIsSimpleName(const wxString& name) {
 /// of the special characters (accents, spaces, ...) done by MariaDB.
 wxString DataBase::DBQuoteDatabaseName(const wxString& name) {
     return DataBaseQuoteName(DBIsSimpleName(name) ? name : "#mysql50#" + name);
-}
-
-bool DataBase::DataBaseStringEscapeQuery(const wxString& query, wxString& results) {
-    results.Clear();
-
-    if (query.IsEmpty()) {
-        wxLogError(_("Trying to escape an empty query !"));
-        return false;
-    }
-
-    results = query;
-    results.Replace(_T("'"), _T("\\'"));
-    results.Replace(_T("\""), _T("\\\""));
-    return true;
 }
 
 bool DataBase::DBIsDataBaseReady() {

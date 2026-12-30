@@ -161,9 +161,7 @@ void Results_DLG::_DisplayResults(DataBaseResult& myResult) {
 
 void Results_DLG::_CreateControls() {
     wxPanel* m_panel2;
-    wxToolBar* m_toolBar1;
     wxPanel* m_panel4;
-    wxStatusBar* m_statusBar1;
 
     this->SetSizeHints(wxDefaultSize, wxDefaultSize);
     m_mgr.SetManagedWindow(this);
@@ -245,7 +243,7 @@ void Results_DLG::_CreateControls() {
     // this->Centre( wxBOTH );
     _CreateToolbar();
 
-    m_statusBar1 = this->CreateStatusBar(1, wxST_SIZEGRIP, wxID_ANY);
+    this->CreateStatusBar(1, wxST_SIZEGRIP, wxID_ANY);
 }
 
 void Results_DLG::_CreateToolbar() {

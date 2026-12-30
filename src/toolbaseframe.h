@@ -115,7 +115,6 @@ class TBVFrame : public wxFrame {
 
     wxImageList* m_ImgList;
     wxAuiManager m_mgr;
-    wxStaticText* m_VersionTxtCtrl;
     wxStyledTextCtrl* m_QueryTxtCtrl;
     wxButton* m_QueryRunCtrl;
     wxButton* m_QueryShowCtrl;

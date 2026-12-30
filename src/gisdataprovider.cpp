@@ -48,10 +48,8 @@ bool GISDataProvider::GISIsOpened() {
 
 /*************************  OGR GIS PROVIDER (SHP,...) ***************************/
 GISOgrProvider::GISOgrProvider() {
-    // m_NumOfVector		= 0;
     m_Layer = NULL;
     m_Datasource = NULL;
-    m_iFeatureLoop = 0;
     m_LayerSpatType = GISSPATIAL_ERROR;
     m_OutputType = wkbUnknown;
 }
@@ -123,32 +121,6 @@ long GISOgrProvider::GISGetFeatureCount() {
     if (m_Layer == NULL) return 0;
 
     return m_Layer->GetFeatureCount();
-}
-
-bool GISOgrProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
-    OGRFeature* poFeature;
-    OGRGeometry* poGeometry;
-    char* myExport;
-
-    if (m_Layer == NULL || (poFeature = m_Layer->GetNextFeature()) == NULL) return FALSE;
-
-    poGeometry = poFeature->GetGeometryRef();
-    if (poGeometry != NULL) {
-        if (wkbFlatten(poGeometry->getGeometryType()) == wkbLineString) {
-            OGRLineString* poLine = (OGRLineString*)poGeometry;
-
-            poLine->exportToWkt(&myExport);
-            wkbstring = wxString::FromAscii(myExport);
-            CPLFree(myExport);
-        }
-        m_iFeatureLoop++;
-        OGRFeature::DestroyFeature(poFeature);
-        return TRUE;
-    }
-
-    OGRFeature::DestroyFeature(poFeature);
-    wxLogDebug(_T("No Geometery / Feature found"));
-    return FALSE;
 }
 
 /***************************************************************************/ /**
@@ -290,35 +262,11 @@ GISSPATIAL_TYPE GISOgrProvider::GetLayerSpatialType() {
 
 /*************************  DB GIS PROVIDER (sqlite) ***************************/
 GISDBProvider::GISDBProvider() {
-    // m_NumOfVector		= 0;
-    m_Layer = NULL;
-    m_Datasource = NULL;
-    m_iFeatureLoop = 0;
-    m_LayerName = _T("");
     m_LayerType = wkbUnknown;
     m_pActiveDB = NULL;
 }
 
 GISDBProvider::~GISDBProvider() {}
-
-bool GISDBProvider::GISOpen(const wxString& filename) {
-    m_Datasource = (GDALDataset*)GDALOpenEx(filename.utf8_str(), GDAL_OF_VECTOR | GDAL_OF_UPDATE, NULL, NULL, NULL);
-    if (m_Datasource != NULL) {
-        GISDataProvider::GISOpen(filename);
-        //		m_Layer = m_Datasource->GetLayer(0);
-        //		m_Layer->ResetReading();
-
-        wxLogDebug(_T("Opening Database vector file OK"));
-        return TRUE;
-    }
-
-    // if we couldn't open the vector file try to know why
-    // ERROR WITH WINDOWS WHY ???
-    const char* myError = CPLGetLastErrorMsg();
-    wxString myErrMsg = wxString::FromUTF8(myError);
-    wxLogDebug(_T("Open vector failed for file %s, error msg is : %s"), filename.c_str(), myErrMsg.c_str());
-    return FALSE;
-}
 
 bool GISDBProvider::GISOpen(DataBase* handle) {
     if (handle != NULL) {
@@ -369,10 +317,6 @@ long GISDBProvider::GISGetFeatureCount() {
     return iRetVal;
 }
 
-int GISDBProvider::GISGetLayerCount() {
-    return m_Datasource->GetLayerCount();
-}
-
 bool GISDBProvider::GISSetActiveLayer(const wxString& layername) {
     // fails if the table doesn't exist, no results if the table has no geometry
     wxArrayString myColumn;
@@ -399,44 +343,6 @@ bool GISDBProvider::GISIsOldToolMapLayer() const {
             m_LayerName.IsSameAs(_T("generic_notes"), false));
 }
 
-OGRLayer* GISDBProvider::GISGetLayer(const wxString& layername) {
-    //	// do not delete the returned layer... properties of datasource
-    //	OGRLayer * myLayer = m_Datasource->GetLayerByName(layername.ToAscii());
-    //	if (myLayer == NULL)
-    //	{
-    //		wxLogDebug(_T("No layer with name : %s"), layername.c_str());
-    //	}
-    //	return myLayer;
-    return NULL;
-}
-
-bool GISDBProvider::GISComputeBoundingBox(wxString wktstring, OGREnvelope* enveloppe) {
-    OGRSpatialReference mySpatRef;
-    OGRLineString* myGeom;
-    bool bReturnValue = FALSE;
-    // OGREnvelope myEnveloppe;
-
-    std::string nomtr((char const*)wktstring.mb_str(*wxConvCurrent));
-    char* mypChar = (char*)nomtr.c_str();
-
-    OGRErr myErr;
-    myErr = OGRGeometryFactory::createFromWkt(mypChar, &mySpatRef, (OGRGeometry**)&myGeom);
-
-    // check that a geometry was created
-    if (myErr == 0) {
-        // get the bounding box of the geometry
-        myGeom->getEnvelope(enveloppe);
-        bReturnValue = TRUE;
-
-        // delete the geometry
-        delete myGeom;
-    } else
-        wxLogDebug(_T("Unable to create geometry, error is %d"), myErr);
-
-    // delete mypChar;
-    return bReturnValue;
-}
-
 // array string is not used for mysql
 bool GISDBProvider::GISComputeIndex(const wxArrayString& fields, const wxString& table) {
     wxString sSentence = wxString::Format(_T("CREATE SPATIAL INDEX sp_index ON %s (OBJECT_GEOMETRY);"),
@@ -460,34 +366,6 @@ bool GISDBProvider::GISComputeIndex(const wxArrayString& fields, const wxString&
     return false;
 }
 
-bool GISDBProvider::GISSetFeatureAsWkT(const wxString& wkbstring, bool bComputeExtend) {
-    // double * rect;
-    OGREnvelope myEnveloppe;
-    wxString sSentence = _T("");
-
-    // if we must compute the bounding box for new added line
-    if (bComputeExtend) {
-        // check if we can compute the enveloppe (a.k.a bounding box)
-        if (GISComputeBoundingBox(wkbstring, &myEnveloppe)) {
-            sSentence = wxString::Format(
-                _T("INSERT INTO GENERIC_LINES ")
-                _T("(WKT_GEOMETRY, MINX, MINY, MAXX, MAXY)")
-                _T("VALUES (\"%s\", %f, %f, %f, %f)"),
-                wkbstring.c_str(), myEnveloppe.MinX, myEnveloppe.MinY, myEnveloppe.MaxX, myEnveloppe.MaxY);
-        }
-
-    } else {
-        sSentence = wxString::Format(_T("INSERT INTO GENERIC_LINES (WKT_GEOMETRY) VALUES (\"%s\")"), wkbstring.c_str());
-    }
-
-    // add WKT string to the database
-    // warning the table must have a WKT_GEOMETRY field
-    if (m_pActiveDB->DataBaseQuery(sSentence)) {
-        return TRUE;
-    }
-    return FALSE;
-}
-
 // bcomputextend is not used for mysql
 bool GISDBProvider::GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, bool bComputeExtend) {
     unsigned int i;
@@ -507,41 +385,8 @@ bool GISDBProvider::GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, b
     return m_pActiveDB->DataBaseQueryNoResults(sSentence);
 }
 
-bool GISDBProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
-    //	OGRFeature *poFeature;
-    //	OGRGeometry *poGeometry;
-    //	char * myExport;
-    //
-    //	poFeature = m_Layer->GetNextFeature();
-    //	poGeometry = poFeature->GetGeometryRef();
-    //	if (poGeometry != NULL)
-    //	{
-    //		if (wkbFlatten(poGeometry->getGeometryType()) == wkbLineString )
-    //		{
-    //
-    //			OGRLineString * poLine = (OGRLineString *) poGeometry;
-    //
-    //			poLine->exportToWkt(&myExport);
-    //			wkbstring = wxString::FromAscii(myExport);
-    //			delete myExport;
-    //		}
-    //
-    //		wxLogDebug(_T("WKT : %s"), wkbstring.c_str());
-    //
-    //		m_iFeatureLoop ++;
-    //		OGRFeature::DestroyFeature( poFeature );
-    //		return TRUE;
-    //
-    //	}
-    //
-    //	OGRFeature::DestroyFeature( poFeature );
-    //	wxLogDebug(_T("No Geometery / Feature found"));
-    return FALSE;
-}
-
 bool GISDBProvider::GISClose() {
     if (GISIsOpened()) {
-        // OGRDataSource::DestroyDataSource( m_Datasource);
         GISDataProvider::GISClose();
         return TRUE;
     }

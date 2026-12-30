@@ -52,7 +52,6 @@ class Results_DLG : public wxFrame {
     void OnMenuExport(wxCommandEvent& event);
     void OnMenuAutosize(wxCommandEvent& event);
     void OnMenuAutosizeVertical(wxCommandEvent& event);
-    void OnMenuClose(wxCommandEvent& event);
     void OnUpdateUICopy(wxUpdateUIEvent& event);
     void OnUpdateUIAutosize(wxUpdateUIEvent& event);
     void OnUpdateUIExport(wxUpdateUIEvent& event);

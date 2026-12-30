@@ -70,9 +70,6 @@ class DELETETABLEDATA_DLG : public wxDialog {
     void SetActiveFlags(int iFlags) {
         m_DlgFlags = iFlags;
     }
-    int GetSelectedFlags() {
-        return m_DlgFlags;
-    }
     wxArrayString m_SelectedTables;
 
     virtual bool TransferDataToWindow();

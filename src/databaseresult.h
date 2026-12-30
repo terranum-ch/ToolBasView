@@ -35,10 +35,6 @@ class DataBaseResult {
     MYSQL_ROW m_Row;
     MYSQL_FIELD* m_Field;
     long m_RowIndex;
-    tmArrayULong m_RowLengths;
-
-  protected:
-    bool _GetRowLength();
 
   public:
     DataBaseResult();
@@ -62,11 +58,8 @@ class DataBaseResult {
     bool GetValue(int col, OGRGeometry** geometry);
 
     bool IsNumField(int col);
-    bool IsTextField(int col);
-    bool IsGeomField(int col);
 
     bool NextRow();
     bool IsRowOk();
-    bool GotoRow(long row);
 };
 #endif

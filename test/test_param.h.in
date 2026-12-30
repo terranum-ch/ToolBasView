@@ -9,7 +9,10 @@
 #endif
 #include "wx/filename.h"
 
-const wxString UNIT_TESTING_DATA_PATH = "@UNIT_TESTING_DATA_PATH@";
+// original files, must not be modified
+const wxString UNIT_TESTING_SOURCE_PATH = "@UNIT_TESTING_DATA_PATH@";
+// copy of the files, created again by main() for each run
+const wxString UNIT_TESTING_DATA_PATH = "@UNIT_TESTING_DATA_COPY_PATH@";
 const wxString UNIT_TESTING_DATA_OUTPUT_PATH = "@UNIT_TESTING_DATA_OUTPUT_PATH@";
 
 #endif

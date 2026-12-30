@@ -29,7 +29,6 @@
 
 class DataBase;
 
-const int ID_EXPORTCSV_DLG = wxID_HIGHEST + 1;
 const int ID_M_LISTTABLESCTRL = wxID_HIGHEST + 2;
 const int ID_SELECT_ALL = wxID_HIGHEST + 3;
 const int ID_SELECT_CLEAR = wxID_HIGHEST + 4;

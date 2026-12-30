@@ -33,12 +33,6 @@
 
 #include "database.h"  // for GISDBProvider to support direct com with DB
 
-enum GISPROVIDER_SUPPORTED_TYPE {
-    GISTYPE_ESRI_SHP = 0,
-    GISTYPE_TIFF,
-};
-const int GISPROVIDER_SUPPORTED_TYPE_NUMBER = 2;
-
 /***************************************************************************/ /**
   @brief List of supported formats
   @author Lucien Schreiber (c) CREALP 2008
@@ -77,15 +71,10 @@ class GISOgrProvider : public GISDataProvider {
   protected:
     OGRLayer* m_Layer;
     GDALDataset* m_Datasource;
-    // long				m_NumOfVector;
-    unsigned int m_iFeatureLoop;
     GISSPATIAL_TYPE m_LayerSpatType;
     OGRwkbGeometryType m_OutputType;
 
     void GISAddGeometryAsWkt(OGRGeometry* geometry, wxArrayString* featurelist);
-
-    // bool GISGetNextFeatureAsWktBufferPoint (wxArrayString * featurelist, int iBufferSize);
-    // bool GISGetNextFeatureAsWktBufferLine (wxArrayString * featurelist, int iBufferSize);
 
   public:
     GISOgrProvider();
@@ -106,8 +95,6 @@ class GISOgrProvider : public GISDataProvider {
 
     virtual long GISGetFeatureCount();
 
-    virtual bool GISGetNextFeatureAsWkT(wxString& wkbstring);
-
     virtual bool GISGetNextFeatureAsWktBuffer(wxArrayString* featurelist, int iBufferSize);
 
     virtual bool GISClose();
@@ -116,12 +103,8 @@ class GISOgrProvider : public GISDataProvider {
 /*************************  DATABASE GIS PROVIDER (sqlite) ***************************/
 class GISDBProvider : public GISDataProvider {
   private:
-    OGRLayer* m_Layer;
     wxString m_LayerName;
     OGRwkbGeometryType m_LayerType;
-    GDALDataset* m_Datasource;
-    // long				m_NumOfVector;
-    unsigned int m_iFeatureLoop;
     DataBase* m_pActiveDB;
 
     OGRGeometry* GISCreateBufferPoint(const double& x, const double& y, const int& ibuffer);
@@ -133,23 +116,14 @@ class GISDBProvider : public GISDataProvider {
 
     ~GISDBProvider();
 
-    virtual bool GISOpen(const wxString& filename);
-
+    using GISDataProvider::GISOpen;
     bool GISOpen(DataBase* handle);
 
     virtual OGREnvelope* GISGetExtend();
 
     virtual long GISGetFeatureCount();
 
-    virtual bool GISGetNextFeatureAsWkT(wxString& wkbstring);
-
-    virtual bool GISSetFeatureAsWkT(const wxString& wkbstring, bool bComputeExtend = TRUE);
-
     virtual bool GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, bool bComputeExtend = TRUE);
-
-    virtual int GISGetLayerCount();
-
-    virtual OGRLayer* GISGetLayer(const wxString& layername);
 
     /// Select a table, which must contain an OBJECT_GEOMETRY column
     virtual bool GISSetActiveLayer(const wxString& layername);
@@ -159,15 +133,9 @@ class GISDBProvider : public GISDataProvider {
         return m_LayerType;
     }
 
-    virtual void GISSetActiveDatabase(DataBase* pDB) {
-        m_pActiveDB = pDB;
-    }
-
     /// Tables of old ToolMap projects (before 2022): their columns are MULTIPOINT but contain POINT, the only type
     /// supported by ToolMap. MariaDB now refuses to add points to them, ToolMap changes the column when opening them.
     bool GISIsOldToolMapLayer() const;
-
-    virtual bool GISComputeBoundingBox(wxString wktstring, OGREnvelope* enveloppe);
 
     virtual bool GISComputeIndex(const wxArrayString& fields, const wxString& table);
 

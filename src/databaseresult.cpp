@@ -20,7 +20,6 @@
 DataBaseResult::DataBaseResult() {
     m_ResultSet = NULL;
     m_RowIndex = wxNOT_FOUND;
-    m_RowLengths.Clear();
     m_Row = NULL;
     m_Field = NULL;
 }
@@ -39,7 +38,6 @@ void DataBaseResult::Clear() {
     }
     m_ResultSet = NULL;
     m_RowIndex = wxNOT_FOUND;
-    m_RowLengths.Clear();
     m_Row = NULL;
     m_Field = NULL;
 }
@@ -170,24 +168,6 @@ bool DataBaseResult::GetSQLValue(int col, wxString& value) {
     return true;
 }
 
-bool DataBaseResult::_GetRowLength() {
-    wxASSERT(m_ResultSet);
-
-    // if length was allready computed
-    if (m_RowLengths.GetCount() > 0) {
-        return true;
-    }
-
-    // if length wasn't computed
-    unsigned long* myLengths = mysql_fetch_lengths(m_ResultSet);
-    wxASSERT(myLengths != NULL);
-
-    for (int i = 0; i < GetColCount(); i++) {
-        m_RowLengths.Add(myLengths[i]);
-    }
-    return true;
-}
-
 bool DataBaseResult::GetValue(int col, OGRGeometry** geometry) {
     if (m_ResultSet == NULL) {
         wxLogError(_("Result set not inited or not valid"));
@@ -198,10 +178,6 @@ bool DataBaseResult::GetValue(int col, OGRGeometry** geometry) {
         wxLogError(_("No data to retrive"));
         return false;
     }
-
-    // compute lengths is buggy
-    //_GetRowLength();
-    // wxASSERT(m_RowLengths.GetCount() > 0);
 
     // Use SELECT AsWKB(OBJECT_GEOMETRY) queries
     unsigned char* myChar = ((unsigned char*)m_Row[col]);
@@ -231,22 +207,6 @@ bool DataBaseResult::IsNumField(int col) {
     return IS_NUM(m_Field[col].type);
 }
 
-bool DataBaseResult::IsTextField(int col) {
-    wxASSERT(m_Field);
-
-    if (m_Field[col].type == MYSQL_TYPE_VAR_STRING || m_Field[col].type == MYSQL_TYPE_STRING) {
-        return true;
-    }
-    return false;
-}
-
-bool DataBaseResult::IsGeomField(int col) {
-    if (m_Field[col].type == MYSQL_TYPE_GEOMETRY) {
-        return true;
-    }
-    return false;
-}
-
 bool DataBaseResult::NextRow() {
     if (m_ResultSet == NULL) {
         wxLogError(_("Result set not inited or not valid"));
@@ -274,15 +234,5 @@ bool DataBaseResult::IsRowOk() {
         return false;
     }
 
-    return true;
-}
-
-bool DataBaseResult::GotoRow(long row) {
-    if (row >= (signed)mysql_num_rows(m_ResultSet)) {
-        wxLogError(_("Row: %ld is outside the resultset!"), row);
-        return false;
-    }
-
-    mysql_data_seek(m_ResultSet, row);
     return true;
 }

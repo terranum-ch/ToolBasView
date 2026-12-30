@@ -595,7 +595,6 @@ void TBVFrame::OnShowLogPanel(wxCommandEvent& event) {
 void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
     GISOgrProvider myOgrData;
     GISDBProvider myDBData;
-    wxString myWkbString;
     wxArrayString myReadData;
     int i = 1;
     long lFeatureCount = 0;
@@ -1104,10 +1103,6 @@ void TBVFrame::_UpdateHistory(const wxString& sentence) {
 }
 
 void TBVFrame::OnBtnRun(wxCommandEvent& event) {
-    wxArrayString myRequestArray;  // contain multiple request if needed
-    wxArrayInt myErrorsArray;
-    wxString myTempRequest;
-
     wxBusyCursor myBusyCursor;
     // if results, destroy them
     m_Database.DataBaseClearResults();

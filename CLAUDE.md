@@ -39,7 +39,7 @@ cd cmake-build-release/bin && ./UnitTests
 ./UnitTests --gtest_filter=TestDatabase.DataBaseOpen      # single test
 ```
 
-The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` `GISDBProvider`, `TableExport`, `ExportXLSX`, `TextImport`, `ChangeColumnType` and `QueryHistoryFile`: the GUI has no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
+The tests use a copy of the sample database `test/data/test_prj`, created again in the build folder (`unit_testing_data`) for each run. They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` `GISDBProvider`, `TableExport`, `ExportXLSX`, `TextImport`, `ChangeColumnType` and `QueryHistoryFile`: the GUI has no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
 
 ## Formatting
 
