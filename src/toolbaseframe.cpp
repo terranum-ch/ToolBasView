@@ -630,11 +630,18 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
         return;
     }
     lFeatureCount = myOgrData.GISGetFeatureCount();
-    wxLogDebug(_T("Number of feature read : %d"), lFeatureCount);
+    wxLogDebug(_T("Number of feature read : %ld"), lFeatureCount);
 
     // try to open database data
     myDBData.GISOpen(&m_Database);
-    myDBData.GISSetActiveLayer(myDlg->m_DBTableName);
+    if (myDBData.GISSetActiveLayer(myDlg->m_DBTableName) == false) {
+        wxLogError(_("Importing spatial data into '%s' failed!"), myDlg->m_DBTableName);
+        delete myDlg;
+        return;
+    }
+    myOgrData.GISSetOutputType(myDBData.GISGetLayerType());
+    const long lRowsBefore = myDBData.GISGetFeatureCount();
+    bool bImportOk = true;
 
     // create a progress dialog for showing
     // import progress
@@ -645,7 +652,10 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
     wxStopWatch sw;
 
     while (myOgrData.GISGetNextFeatureAsWktBuffer(&myReadData, 1000)) {
-        myDBData.GISSetFeatureAsWkTBuffer(myReadData, TRUE);
+        if (myDBData.GISSetFeatureAsWkTBuffer(myReadData, TRUE) == false) {
+            bImportOk = false;
+            break;
+        }
 
         if (i <= iMax) {
             myPrgDlg.Update(i);
@@ -657,15 +667,20 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
     }
 
     // show elapsed time
-    wxLogMessage(_("Elapsed time for adding %d spatial data is : %u [ms]"), lFeatureCount, sw.Time());
+    // (the number of rows may differ from the number of features: multi-part or empty geometries)
+    const long lRowsAdded = myDBData.GISGetFeatureCount() - lRowsBefore;
+    if (bImportOk == false) {
+        wxLogError(_("Importing spatial data stopped, %ld rows were added to '%s'"), lRowsAdded, myDlg->m_DBTableName);
+    }
+    wxLogMessage(_("%ld features read, %ld rows added in %ld [ms]"), lFeatureCount, lRowsAdded, sw.Time());
 
     // creating index if asked
-    if (myDlg->m_bComputeIndex == TRUE) {
+    if (bImportOk && myDlg->m_bComputeIndex == TRUE) {
         sw.Start();
         wxArrayString myFields;
 
         if (myDBData.GISComputeIndex(myFields, myDlg->m_DBTableName)) {
-            wxLogMessage(_("Creating index take %u [ms]"), sw.Time());
+            wxLogMessage(_("Creating index take %ld [ms]"), sw.Time());
         }
     }
 
@@ -678,7 +693,7 @@ void TBVFrame::OnSpatialDataAdd(wxCommandEvent& event) {
 
 void TBVFrame::OnSpatialDataSearch(wxCommandEvent& event) {
     SEARCHSPATIALPOINT_DLG myDlg(this, &m_Database);
-    if (myDlg.OpenDBGISData(_T(""), _T("GENERIC_LINES"))) {
+    if (myDlg.OpenDBGISData(_T(""), _T("generic_lines"))) {
         myDlg.ShowModal();
     }
 }

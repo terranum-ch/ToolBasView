@@ -53,9 +53,14 @@ GISOgrProvider::GISOgrProvider() {
     m_Datasource = NULL;
     m_iFeatureLoop = 0;
     m_LayerSpatType = GISSPATIAL_ERROR;
+    m_OutputType = wkbUnknown;
 }
 
-GISOgrProvider::~GISOgrProvider() {}
+GISOgrProvider::~GISOgrProvider() {
+    if (GISIsOpened()) {
+        GISOgrProvider::GISClose();
+    }
+}
 
 /***************************************************************************/ /**
   @brief Open an OGR layer
@@ -125,7 +130,8 @@ bool GISOgrProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
     OGRGeometry* poGeometry;
     char* myExport;
 
-    poFeature = m_Layer->GetNextFeature();
+    if (m_Layer == NULL || (poFeature = m_Layer->GetNextFeature()) == NULL) return FALSE;
+
     poGeometry = poFeature->GetGeometryRef();
     if (poGeometry != NULL) {
         if (wkbFlatten(poGeometry->getGeometryType()) == wkbLineString) {
@@ -133,7 +139,7 @@ bool GISOgrProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
 
             poLine->exportToWkt(&myExport);
             wkbstring = wxString::FromAscii(myExport);
-            delete myExport;
+            CPLFree(myExport);
         }
         m_iFeatureLoop++;
         OGRFeature::DestroyFeature(poFeature);
@@ -149,38 +155,61 @@ bool GISOgrProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
   @brief Get Feature as text format
   @param featurelist adress of a valid array for storing the features.
   @param iBufferSize the number of feature to read (a value of 1000 seems nice)
-  @return  true if features were read correctly
+  @details The geometries are exported in 2D (the only ones supported by MariaDB), features without
+  geometry are ignored.
+  @return  true if features were read, false at the end of the layer
   @author Lucien Schreiber (c) CREALP 2008
   @date 22 September 2008
   *******************************************************************************/
 bool GISOgrProvider::GISGetNextFeatureAsWktBuffer(wxArrayString* featurelist, int iBufferSize) {
     if (m_Layer == NULL) return FALSE;
 
-    OGRGeometry* poGeometry;
     bool bReturnValue = FALSE;
 
     // loop for reading multiple feature in memory
     // specify number of feature to read with iBuffersize
     for (int i = 0; i < iBufferSize; i++) {
-        OGRFeature* poFeature;
-        char* myExport;
-        if ((poFeature = m_Layer->GetNextFeature()) != NULL) {
-            poGeometry = poFeature->GetGeometryRef();
-            if (poGeometry != NULL) {
-                poGeometry->exportToWkt(&myExport);
-
-                featurelist->Add(wxString::FromAscii(myExport));
-                CPLFree(myExport);
-                bReturnValue = TRUE;
-            }
-
-            OGRFeature::DestroyFeature(poFeature);
-        } else {
-            wxLogDebug(_T("No Geometery / Feature found"));
+        OGRFeature* poFeature = m_Layer->GetNextFeature();
+        if (poFeature == NULL) {
             break;
+        }
+        bReturnValue = TRUE;
+
+        OGRGeometry* poGeometry = poFeature->StealGeometry();
+        OGRFeature::DestroyFeature(poFeature);
+        if (poGeometry != NULL) {
+            GISAddGeometryAsWkt(poGeometry, featurelist);
+            OGRGeometryFactory::destroyGeometry(poGeometry);
         }
     }
     return bReturnValue;
+}
+
+void GISOgrProvider::GISAddGeometryAsWkt(OGRGeometry* geometry, wxArrayString* featurelist) {
+    if (geometry->IsEmpty()) return;
+
+    geometry->flattenTo2D();
+    const OGRwkbGeometryType type = geometry->getGeometryType();
+
+    // split multi-part geometries
+    if (m_OutputType != wkbUnknown && type != m_OutputType && OGR_GT_GetSingle(type) == m_OutputType) {
+        for (OGRGeometry* part : *geometry->toGeometryCollection()) {
+            GISAddGeometryAsWkt(part, featurelist);
+        }
+        return;
+    }
+
+    char* myExport = NULL;
+    if (type != m_OutputType && OGR_GT_GetCollection(type) == m_OutputType) {
+        OGRGeometryCollection* multi = OGRGeometryFactory::createGeometry(m_OutputType)->toGeometryCollection();
+        multi->addGeometry(geometry);
+        multi->exportToWkt(&myExport);
+        OGRGeometryFactory::destroyGeometry(multi);
+    } else {
+        geometry->exportToWkt(&myExport);
+    }
+    featurelist->Add(wxString::FromAscii(myExport));
+    CPLFree(myExport);
 }
 
 bool GISOgrProvider::GISClose() {
@@ -225,7 +254,7 @@ GISSPATIAL_TYPE GISOgrProvider::GetLayerSpatialType() {
     wxString sLogType = _T("Layer type : ");
     poGeometry = poFeature->GetGeometryRef();
     if (poGeometry != NULL) {
-        switch (wkbFlatten(poGeometry->getGeometryType())) {
+        switch (OGR_GT_GetSingle(wkbFlatten(poGeometry->getGeometryType()))) {
             case wkbLineString:
                 sLogType.Append(_T("Line"));
                 retvalue = GISSPATIAL_LINE;
@@ -266,6 +295,7 @@ GISDBProvider::GISDBProvider() {
     m_Datasource = NULL;
     m_iFeatureLoop = 0;
     m_LayerName = _T("");
+    m_LayerType = wkbUnknown;
     m_pActiveDB = NULL;
 }
 
@@ -301,53 +331,32 @@ bool GISDBProvider::GISOpen(DataBase* handle) {
 }
 
 OGREnvelope* GISDBProvider::GISGetExtend() {
-    OGREnvelope* psExtent = new OGREnvelope();
-    OGREnvelope oEnv;
+    // caller must delete the returned OGREnvelope, NULL if there are no geometries
+    OGREnvelope myExtent;
     MYSQL_ROW row;
     tmArrayULong row_length;
 
     // query for the geometry enveloppe for all lines
     wxString sSentence = _T("SELECT Envelope(OBJECT_GEOMETRY) FROM ") + DataBase::DataBaseQuoteName(m_LayerName);
-    wxLogDebug(m_LayerName);
     if (m_pActiveDB->DataBaseQuery(sSentence) == false) {
         wxLogDebug(_T("Error computing extend"));
-        m_pActiveDB->DataBaseClearResults();
-        wxDELETE(psExtent);
         return NULL;
     }
-
-    // init extend based on the first object
-    // to avoid 0 values for Xmin.
-    if (m_pActiveDB->DataBaseGetNextRowResult(row, row_length) == false) {
-        m_pActiveDB->DataBaseClearResults();
-        wxDELETE(psExtent);
-        return NULL;
-    }
-
-    OGRGeometry* poGeometry = GISCreateDataBaseGeometry(row, row_length);
-    poGeometry->getEnvelope(&oEnv);
-    psExtent->MinX = oEnv.MinX;
-    psExtent->MinY = oEnv.MinY;
-    delete poGeometry;
 
     // loop all lines
     while (m_pActiveDB->DataBaseGetNextRowResult(row, row_length) == true) {
-        wxASSERT(row_length.GetCount() > 0);
-        // compute the geometry and get the xmin xmax, ymin, ymax
         OGRGeometry* poGeometry = GISCreateDataBaseGeometry(row, row_length);
         if (poGeometry != NULL) {
+            OGREnvelope oEnv;
             poGeometry->getEnvelope(&oEnv);
-            if (oEnv.MinX < psExtent->MinX) psExtent->MinX = oEnv.MinX;
-            if (oEnv.MinY < psExtent->MinY) psExtent->MinY = oEnv.MinY;
-            if (oEnv.MaxX > psExtent->MaxX) psExtent->MaxX = oEnv.MaxX;
-            if (oEnv.MaxY > psExtent->MaxY) psExtent->MaxY = oEnv.MaxY;
+            myExtent.Merge(oEnv);
+            OGRGeometryFactory::destroyGeometry(poGeometry);
         }
-        delete poGeometry;
     }
+    m_pActiveDB->DataBaseClearResults();
 
-    wxDELETE(psExtent);
-
-    return psExtent;
+    if (!myExtent.IsInit()) return NULL;
+    return new OGREnvelope(myExtent);
 }
 
 long GISDBProvider::GISGetFeatureCount() {
@@ -365,20 +374,23 @@ int GISDBProvider::GISGetLayerCount() {
 }
 
 bool GISDBProvider::GISSetActiveLayer(const wxString& layername) {
-    // we check that the layer name exists
-    wxString sSentence = _T("SHOW TABLES LIKE \"") + layername + _T("\"");
-
-    if (m_pActiveDB->DataBaseQuery(sSentence)) {
-        // ok the table exist
-        if (m_pActiveDB->DataBaseHasResults()) {
-            m_pActiveDB->DataBaseClearResults();
-            m_LayerName = layername;
-            return TRUE;
-        }
+    // fails if the table doesn't exist, no results if the table has no geometry
+    wxArrayString myColumn;
+    if (m_pActiveDB->DataBaseQuery(_T("SHOW COLUMNS FROM ") + DataBase::DataBaseQuoteName(layername) +
+                                   _T(" LIKE 'OBJECT_GEOMETRY'")) == false) {
+        return FALSE;
     }
-    // nothing returned, the layer dosen't exist.
-    wxLogDebug(_T("No layer with name : %s"), layername.c_str());
-    return FALSE;
+    const bool bHasGeometry = m_pActiveDB->DataBaseHasResults() && m_pActiveDB->DataBaseGetNextResult(myColumn);
+    m_pActiveDB->DataBaseClearResults();
+    if (!bHasGeometry) {
+        wxLogError(_("Table '%s' doesn't contain spatial data (no OBJECT_GEOMETRY column)"), layername);
+        return FALSE;
+    }
+
+    m_LayerName = layername;
+    // column type is the name of the geometry type, "geometry" supports all of them
+    m_LayerType = OGRFromOGCGeomType(myColumn[1].utf8_str());
+    return TRUE;
 }
 
 OGRLayer* GISDBProvider::GISGetLayer(const wxString& layername) {
@@ -424,6 +436,15 @@ bool GISDBProvider::GISComputeIndex(const wxArrayString& fields, const wxString&
     wxString sSentence = wxString::Format(_T("CREATE SPATIAL INDEX sp_index ON %s (OBJECT_GEOMETRY);"),
                                           DataBase::DataBaseQuoteName(table));
 
+    // the existing index was updated when adding the data
+    if (m_pActiveDB->DataBaseQuery(_T("SHOW INDEX FROM ") + DataBase::DataBaseQuoteName(table) +
+                                   _T(" WHERE Index_type = 'SPATIAL'")) &&
+        m_pActiveDB->DataBaseHasResults()) {
+        m_pActiveDB->DataBaseClearResults();
+        wxLogMessage(_("Table '%s' already has a spatial index"), table);
+        return true;
+    }
+
     // process the query and return true if ok
     if (m_pActiveDB->DataBaseQueryNoResults(sSentence) == true) {
         return true;
@@ -463,23 +484,21 @@ bool GISDBProvider::GISSetFeatureAsWkT(const wxString& wkbstring, bool bComputeE
 
 // bcomputextend is not used for mysql
 bool GISDBProvider::GISSetFeatureAsWkTBuffer(const wxArrayString& featurelist, bool bComputeExtend) {
-    OGREnvelope myEnveloppe;
     unsigned int i;
     wxString sSentence = _T("");
 
     for (i = 0; i < featurelist.GetCount(); i++) {
         sSentence.Append(
             wxString::Format(_T("INSERT INTO %s")
-                             _T(" VALUES (-1, GeomFromText('%s')); "),
+                             _T(" (OBJECT_GEOMETRY) VALUES (GeomFromText('%s')); "),
                              DataBase::DataBaseQuoteName(m_LayerName), featurelist.Item(i).c_str()));
     }
 
     // wxLogDebug(sSentence);
 
-    if (m_pActiveDB->DataBaseQueryNoResults(sSentence) == 0) {
-        return true;
-    }
-    return false;
+    if (sSentence.IsEmpty()) return true;
+
+    return m_pActiveDB->DataBaseQueryNoResults(sSentence);
 }
 
 bool GISDBProvider::GISGetNextFeatureAsWkT(wxString& wkbstring) {
@@ -531,12 +550,12 @@ OGRGeometry* GISDBProvider::GISGetFeatureByBuffer(const double& x, const double&
     long myRows = 0;
 
     // step one, create the buffer for point
-    OGRPolygon* myBuffPoint = (OGRPolygon*)GISCreateBufferPoint(x, y, ibuffer);
+    OGRGeometry* myBuffPoint = GISCreateBufferPoint(x, y, ibuffer);
     if (myBuffPoint != NULL) {
         // step two, calculate  use the spatial index
         if (GISSetSpatialFilter(m_LayerName, myBuffPoint)) {
             m_pActiveDB->DataBaseGetResultSize(NULL, &myRows);
-            wxLogDebug(_T("Setting spatial filter OK, %d results fetched"), myRows);
+            wxLogDebug(_T("Setting spatial filter OK, %ld results fetched"), myRows);
             if (m_pActiveDB->DataBaseHasResults()) {
                 // step three, find the line
                 myFoundLine = GISSearchLines(NULL, myBuffPoint, iFidFound);
@@ -544,6 +563,7 @@ OGRGeometry* GISDBProvider::GISGetFeatureByBuffer(const double& x, const double&
             // delete the temporary result set
             GISDeleteSpatialFilter(NULL);
         }
+        OGRGeometryFactory::destroyGeometry(myBuffPoint);
     }
 
     return myFoundLine;
@@ -555,11 +575,11 @@ bool GISDBProvider::GISSetSpatialFilter(const wxString& table, OGRGeometry* enve
 
     enveloppe->exportToWkt(&myExport);
     sExport = wxString::FromAscii(myExport);
-    delete myExport;
+    CPLFree(myExport);
 
     // SELECT * FROM generic_lines WHERE MBRIntersects(GeomFromText('POINT(540000 155000)'), OBJECT_GEOMETRY)
     wxString sSentence = wxString::Format(
-        _T("SELECT * FROM %s WHERE ")
+        _T("SELECT OBJECT_ID, OBJECT_GEOMETRY FROM %s WHERE ")
         _T("MBRIntersects(GeomFromText('%s'),OBJECT_GEOMETRY)"),
         DataBase::DataBaseQuoteName(table), sExport.c_str());
 
@@ -577,6 +597,8 @@ bool GISDBProvider::GISDeleteSpatialFilter(OGRLayer* templayer) {
 
 OGRGeometry* GISDBProvider::GISCreateDataBaseGeometry(MYSQL_ROW& row, const tmArrayULong& length, int geometry_col) {
     OGRGeometry* geometry = NULL;
+    if (row[geometry_col] == NULL || length.Item(geometry_col) <= 4) return NULL;
+
     // Geometry columns will have the first 4 bytes contain the SRID.
     OGRGeometryFactory::createFromWkb(((unsigned char*)row[geometry_col]) + 4, NULL, &geometry,
                                       length.Item(geometry_col) - 4);
@@ -585,7 +607,7 @@ OGRGeometry* GISDBProvider::GISCreateDataBaseGeometry(MYSQL_ROW& row, const tmAr
 
 /********************************* PRIVATE GIS DB FUNCTION *************************/
 
-// delete the retruned char when not more needed
+// delete the returned geometry when not more needed
 OGRGeometry* GISDBProvider::GISCreateBufferPoint(const double& x, const double& y, const int& ibuffer) {
     OGRPoint myPoint;
     myPoint.setX(x);
@@ -593,6 +615,9 @@ OGRGeometry* GISDBProvider::GISCreateBufferPoint(const double& x, const double& 
 
     // show in the log
     // wxLogMessage (_("Selected point : %.*f, %.*f, buffer = %d"),2,x,2,y,ibuffer);
+
+    // a buffer of 0 is an empty polygon
+    if (ibuffer <= 0) return myPoint.clone();
 
     return myPoint.Buffer(ibuffer, 20);
 }
@@ -620,6 +645,7 @@ OGRGeometry* GISDBProvider::GISSearchLines(OGRLayer* layer, OGRGeometry* pointbu
                 iFID = atoi(row[0]);
                 return iterateGeometry;
             }
+            OGRGeometryFactory::destroyGeometry(iterateGeometry);
         }
     }
 

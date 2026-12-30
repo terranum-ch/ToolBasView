@@ -67,11 +67,12 @@ void SEARCHSPATIALPOINT_DLG::OnButtonFind(wxCommandEvent& event) {
     myFoundLine = m_GISDB.GISGetFeatureByBuffer(dx, dy, iBuffer, iFidFoundLine);
     if (myFoundLine != NULL) {
         sStatusString = wxString::Format(_("FOUND, Line ID is %d"), iFidFoundLine);
+        OGRGeometryFactory::destroyGeometry(myFoundLine);
     }
     sw.Pause();
 
     m_DLGSS_result_status->SetLabel(_("Line is : ") + sStatusString);
-    m_DLGSS_result_status_tm->SetLabel(wxString::Format(_T("%d [ms]"), sw.Time()));
+    m_DLGSS_result_status_tm->SetLabel(wxString::Format(_T("%ld [ms]"), sw.Time()));
 }
 
 /***************************** PRIVATE FUNCTIONS ***************************/
@@ -148,11 +149,11 @@ bool SEARCHSPATIALPOINT_DLG::OpenDBGISData(const wxString& dbname, const wxStrin
             sw.Pause();
 
             if (myDBEnveloppe != NULL) {
-                wxLogMessage(_T("Time for computing extend is : %d [ms]"), sw.Time());
+                wxLogMessage(_T("Time for computing extend is : %ld [ms]"), sw.Time());
 
                 sw.Start();
-                int iNbFeature = m_GISDB.GISGetFeatureCount();
-                wxLogMessage(_T("Time for computing %d features : %d [ms]"), iNbFeature, sw.Time());
+                long iNbFeature = m_GISDB.GISGetFeatureCount();
+                wxLogMessage(_T("Time for computing %ld features : %ld [ms]"), iNbFeature, sw.Time());
 
                 // put the extend in the dialog
                 m_DLGSS_Map_Xmin->SetLabel(wxString::Format(_T("%.*f"), 4, myDBEnveloppe->MinX));

@@ -80,6 +80,9 @@ class GISOgrProvider : public GISDataProvider {
     // long				m_NumOfVector;
     unsigned int m_iFeatureLoop;
     GISSPATIAL_TYPE m_LayerSpatType;
+    OGRwkbGeometryType m_OutputType;
+
+    void GISAddGeometryAsWkt(OGRGeometry* geometry, wxArrayString* featurelist);
 
     // bool GISGetNextFeatureAsWktBufferPoint (wxArrayString * featurelist, int iBufferSize);
     // bool GISGetNextFeatureAsWktBufferLine (wxArrayString * featurelist, int iBufferSize);
@@ -90,6 +93,12 @@ class GISOgrProvider : public GISDataProvider {
     ~GISOgrProvider();
 
     GISSPATIAL_TYPE GetLayerSpatialType();
+
+    /// Type needed for the exported geometries: multi-part geometries are split and single ones are
+    /// converted to multi-part if needed. wkbUnknown (default) keeps the geometries unchanged.
+    void GISSetOutputType(OGRwkbGeometryType type) {
+        m_OutputType = type;
+    }
 
     virtual bool GISOpen(const wxString& filename);
 
@@ -109,6 +118,7 @@ class GISDBProvider : public GISDataProvider {
   private:
     OGRLayer* m_Layer;
     wxString m_LayerName;
+    OGRwkbGeometryType m_LayerType;
     GDALDataset* m_Datasource;
     // long				m_NumOfVector;
     unsigned int m_iFeatureLoop;
@@ -141,7 +151,13 @@ class GISDBProvider : public GISDataProvider {
 
     virtual OGRLayer* GISGetLayer(const wxString& layername);
 
+    /// Select a table, which must contain an OBJECT_GEOMETRY column
     virtual bool GISSetActiveLayer(const wxString& layername);
+
+    /// Type of geometries supported by the active layer, wkbUnknown if all are supported
+    OGRwkbGeometryType GISGetLayerType() const {
+        return m_LayerType;
+    }
 
     virtual void GISSetActiveDatabase(DataBase* pDB) {
         m_pActiveDB = pDB;
@@ -153,7 +169,7 @@ class GISDBProvider : public GISDataProvider {
 
     virtual bool GISClose();
 
-    // Search functions //
+    // Search functions, the caller must delete the returned geometry //
     virtual OGRGeometry* GISGetFeatureByBuffer(const double& x, const double& y, const int& ibuffer, int& iFidFound);
 
     bool GISSetSpatialFilter(const wxString& table, OGRGeometry* enveloppe);

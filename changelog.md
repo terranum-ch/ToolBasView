@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Creating a database in the directory of the opened database works, and failures are reported.
 - Trying to open a missing database no longer prevents opening the other ones.
 - Supporting reserved words and special characters in table names, and in the directory name of the opened database.
+- Importing spatial data adds the data to the table and reports the errors. Geometries are converted to the type of
+  the table: 3D to 2D, multi-part geometries split or single ones converted to multi-part.
+- Searching spatial data finds the lines and displays the extent of the map.
 
 
 ## [1.5.266 - 2025-06-27]
