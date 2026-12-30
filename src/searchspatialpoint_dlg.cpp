@@ -188,44 +188,44 @@ void SEARCHSPATIALPOINT_DLG::CreateControls() {
     itemFlexGridSizer5->AddGrowableCol(1);
     itemStaticBoxSizer4->Add(itemFlexGridSizer5, 0, wxGROW | wxTOP | wxBOTTOM, 5);
 
-    wxStaticText* itemStaticText6 = new wxStaticText(itemDialog1, wxID_STATIC, _("X min :"), wxDefaultPosition,
-                                                     wxDefaultSize, 0);
+    wxStaticText* itemStaticText6 = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _("X min :"),
+                                                     wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer5->Add(itemStaticText6, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_Map_Xmin = new wxStaticText(itemDialog1, wxID_STATIC, _T(""), wxDefaultPosition, wxSize(120, -1),
-                                        wxALIGN_RIGHT);
+    m_DLGSS_Map_Xmin = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _T(""), wxDefaultPosition,
+                                        wxSize(120, -1), wxALIGN_RIGHT);
     itemFlexGridSizer5->Add(m_DLGSS_Map_Xmin, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    wxStaticText* itemStaticText8 = new wxStaticText(itemDialog1, wxID_STATIC, _("X max :"), wxDefaultPosition,
-                                                     wxDefaultSize, 0);
+    wxStaticText* itemStaticText8 = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _("X max :"),
+                                                     wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer5->Add(itemStaticText8, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_Map_Xmax = new wxStaticText(itemDialog1, wxID_STATIC, _T(""), wxDefaultPosition, wxDefaultSize,
-                                        wxALIGN_RIGHT);
+    m_DLGSS_Map_Xmax = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _T(""), wxDefaultPosition,
+                                        wxDefaultSize, wxALIGN_RIGHT);
     itemFlexGridSizer5->Add(m_DLGSS_Map_Xmax, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    wxStaticLine* itemStaticLine10 = new wxStaticLine(itemDialog1, wxID_STATIC, wxDefaultPosition, wxDefaultSize,
-                                                      wxLI_HORIZONTAL);
+    wxStaticLine* itemStaticLine10 = new wxStaticLine(itemStaticBoxSizer4Static, wxID_STATIC, wxDefaultPosition,
+                                                      wxDefaultSize, wxLI_HORIZONTAL);
     itemStaticBoxSizer4->Add(itemStaticLine10, 0, wxGROW | wxTOP | wxBOTTOM, 5);
 
     wxFlexGridSizer* itemFlexGridSizer11 = new wxFlexGridSizer(2, 2, 0, 0);
     itemFlexGridSizer11->AddGrowableCol(1);
     itemStaticBoxSizer4->Add(itemFlexGridSizer11, 0, wxGROW | wxTOP | wxBOTTOM, 5);
 
-    wxStaticText* itemStaticText12 = new wxStaticText(itemDialog1, wxID_STATIC, _("Y min :"), wxDefaultPosition,
-                                                      wxDefaultSize, 0);
+    wxStaticText* itemStaticText12 = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _("Y min :"),
+                                                      wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer11->Add(itemStaticText12, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_Map_Ymin = new wxStaticText(itemDialog1, wxID_STATIC, _T(""), wxDefaultPosition, wxDefaultSize,
-                                        wxALIGN_RIGHT);
+    m_DLGSS_Map_Ymin = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _T(""), wxDefaultPosition,
+                                        wxDefaultSize, wxALIGN_RIGHT);
     itemFlexGridSizer11->Add(m_DLGSS_Map_Ymin, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    wxStaticText* itemStaticText14 = new wxStaticText(itemDialog1, wxID_STATIC, _("Y max :"), wxDefaultPosition,
-                                                      wxDefaultSize, 0);
+    wxStaticText* itemStaticText14 = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _("Y max :"),
+                                                      wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer11->Add(itemStaticText14, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_Map_Ymax = new wxStaticText(itemDialog1, wxID_STATIC, _T(""), wxDefaultPosition, wxDefaultSize,
-                                        wxALIGN_RIGHT);
+    m_DLGSS_Map_Ymax = new wxStaticText(itemStaticBoxSizer4Static, wxID_STATIC, _T(""), wxDefaultPosition,
+                                        wxDefaultSize, wxALIGN_RIGHT);
     itemFlexGridSizer11->Add(m_DLGSS_Map_Ymax, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
     wxStaticBox* itemStaticBoxSizer16Static = new wxStaticBox(itemDialog1, wxID_ANY, _("Static"));
@@ -236,30 +236,30 @@ void SEARCHSPATIALPOINT_DLG::CreateControls() {
     itemFlexGridSizer17->AddGrowableCol(1);
     itemStaticBoxSizer16->Add(itemFlexGridSizer17, 0, wxGROW | wxALL, 5);
 
-    wxStaticText* itemStaticText18 = new wxStaticText(itemDialog1, wxID_STATIC, _("x :"), wxDefaultPosition,
-                                                      wxDefaultSize, 0);
+    wxStaticText* itemStaticText18 = new wxStaticText(itemStaticBoxSizer16Static, wxID_STATIC, _("x :"),
+                                                      wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer17->Add(itemStaticText18, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_coord_x = new wxTextCtrl(itemDialog1, ID_TEXTCTRL1, _T(""), wxDefaultPosition, wxDefaultSize, 0,
-                                     wxTextValidator(wxFILTER_NUMERIC, &m_xvalue));
+    m_DLGSS_coord_x = new wxTextCtrl(itemStaticBoxSizer16Static, ID_TEXTCTRL1, _T(""), wxDefaultPosition, wxDefaultSize,
+                                     0, wxTextValidator(wxFILTER_NUMERIC, &m_xvalue));
     itemFlexGridSizer17->Add(m_DLGSS_coord_x, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    wxStaticText* itemStaticText20 = new wxStaticText(itemDialog1, wxID_STATIC, _("y :"), wxDefaultPosition,
-                                                      wxDefaultSize, 0);
+    wxStaticText* itemStaticText20 = new wxStaticText(itemStaticBoxSizer16Static, wxID_STATIC, _("y :"),
+                                                      wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer17->Add(itemStaticText20, 0, wxALIGN_LEFT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_coord_y = new wxTextCtrl(itemDialog1, ID_TEXTCTRL2, _T(""), wxDefaultPosition, wxDefaultSize, 0,
-                                     wxTextValidator(wxFILTER_NUMERIC, &m_yvalue));
+    m_DLGSS_coord_y = new wxTextCtrl(itemStaticBoxSizer16Static, ID_TEXTCTRL2, _T(""), wxDefaultPosition, wxDefaultSize,
+                                     0, wxTextValidator(wxFILTER_NUMERIC, &m_yvalue));
     itemFlexGridSizer17->Add(m_DLGSS_coord_y, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
     wxBoxSizer* itemBoxSizer22 = new wxBoxSizer(wxHORIZONTAL);
     itemStaticBoxSizer16->Add(itemBoxSizer22, 0, wxGROW | wxALL, 5);
 
-    wxStaticText* itemStaticText23 = new wxStaticText(itemDialog1, wxID_STATIC, _("Buffer size [m] :"),
+    wxStaticText* itemStaticText23 = new wxStaticText(itemStaticBoxSizer16Static, wxID_STATIC, _("Buffer size [m] :"),
                                                       wxDefaultPosition, wxDefaultSize, 0);
     itemBoxSizer22->Add(itemStaticText23, 0, wxALIGN_TOP | wxALL, 5);
 
-    m_DLGSS_buffer = new wxSlider(itemDialog1, ID_SLIDER1, 0, 0, 100, wxDefaultPosition, wxDefaultSize,
+    m_DLGSS_buffer = new wxSlider(itemStaticBoxSizer16Static, ID_SLIDER1, 0, 0, 100, wxDefaultPosition, wxDefaultSize,
                                   wxSL_HORIZONTAL | wxSL_AUTOTICKS | wxSL_LABELS);
     itemBoxSizer22->Add(m_DLGSS_buffer, 1, wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
@@ -271,15 +271,16 @@ void SEARCHSPATIALPOINT_DLG::CreateControls() {
     itemFlexGridSizer26->AddGrowableCol(1);
     itemStaticBoxSizer25->Add(itemFlexGridSizer26, 0, wxGROW | wxALL, 5);
 
-    wxStaticText* itemStaticText30 = new wxStaticText(itemDialog1, wxID_STATIC, _("Status :"), wxDefaultPosition,
-                                                      wxDefaultSize, 0);
+    wxStaticText* itemStaticText30 = new wxStaticText(itemStaticBoxSizer25Static, wxID_STATIC, _("Status :"),
+                                                      wxDefaultPosition, wxDefaultSize, 0);
     itemFlexGridSizer26->Add(itemStaticText30, 0, wxALIGN_RIGHT | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_result_status = new wxStaticText(itemDialog1, wxID_STATIC, _T(""), wxDefaultPosition, wxDefaultSize, 0);
+    m_DLGSS_result_status = new wxStaticText(itemStaticBoxSizer25Static, wxID_STATIC, _T(""), wxDefaultPosition,
+                                             wxDefaultSize, 0);
     itemFlexGridSizer26->Add(m_DLGSS_result_status, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
-    m_DLGSS_result_status_tm = new wxStaticText(itemDialog1, wxID_STATIC, _T("[ms]"), wxDefaultPosition, wxDefaultSize,
-                                                0);
+    m_DLGSS_result_status_tm = new wxStaticText(itemStaticBoxSizer25Static, wxID_STATIC, _T("[ms]"), wxDefaultPosition,
+                                                wxDefaultSize, 0);
     itemFlexGridSizer26->Add(m_DLGSS_result_status_tm, 0, wxGROW | wxALIGN_CENTER_VERTICAL | wxALL, 5);
 
     itemBoxSizer2->Add(5, 5, 1, wxALIGN_CENTER_HORIZONTAL | wxALL, 5);

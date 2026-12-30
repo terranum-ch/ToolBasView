@@ -73,11 +73,12 @@ void ExportCSV_DLG::_CreateControls() {
     wxStaticBoxSizer* sbSizer1;
     sbSizer1 = new wxStaticBoxSizer(new wxStaticBox(this, wxID_ANY, _("Limit")), wxVERTICAL);
 
-    m_LimitRecordUse = new wxCheckBox(this, ID_LIMIT_ENABLE, _("Limit records"), wxDefaultPosition, wxDefaultSize, 0);
+    m_LimitRecordUse = new wxCheckBox(sbSizer1->GetStaticBox(), ID_LIMIT_ENABLE, _("Limit records"), wxDefaultPosition,
+                                      wxDefaultSize, 0);
     sbSizer1->Add(m_LimitRecordUse, 0, wxALL, 5);
 
-    m_LimitRecordValueCtrl = new wxSpinCtrl(this, wxID_ANY, wxT("500"), wxDefaultPosition, wxSize(150, -1),
-                                            wxSP_ARROW_KEYS, 1, 100000, 500);
+    m_LimitRecordValueCtrl = new wxSpinCtrl(sbSizer1->GetStaticBox(), wxID_ANY, wxT("500"), wxDefaultPosition,
+                                            wxSize(150, -1), wxSP_ARROW_KEYS, 1, 100000, 500);
     sbSizer1->Add(m_LimitRecordValueCtrl, 0, wxALL | wxEXPAND, 5);
 
     bSizer3->Add(sbSizer1, 0, wxEXPAND | wxALL, 5);
@@ -85,11 +86,13 @@ void ExportCSV_DLG::_CreateControls() {
     wxStaticBoxSizer* sbSizer2;
     sbSizer2 = new wxStaticBoxSizer(new wxStaticBox(this, wxID_ANY, _("Options")), wxVERTICAL);
 
-    m_TableNameCtrl = new wxCheckBox(this, wxID_ANY, _("Include table name"), wxDefaultPosition, wxDefaultSize, 0);
+    m_TableNameCtrl = new wxCheckBox(sbSizer2->GetStaticBox(), wxID_ANY, _("Include table name"), wxDefaultPosition,
+                                     wxDefaultSize, 0);
     m_TableNameCtrl->SetValue(true);
     sbSizer2->Add(m_TableNameCtrl, 0, wxALL, 5);
 
-    m_UnicodeExportCtrl = new wxCheckBox(this, wxID_ANY, _("Export to Unicode"), wxDefaultPosition, wxDefaultSize, 0);
+    m_UnicodeExportCtrl = new wxCheckBox(sbSizer2->GetStaticBox(), wxID_ANY, _("Export to Unicode"), wxDefaultPosition,
+                                         wxDefaultSize, 0);
     m_UnicodeExportCtrl->SetValue(true);
     sbSizer2->Add(m_UnicodeExportCtrl, 0, wxALL, 5);
 

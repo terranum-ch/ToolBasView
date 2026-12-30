@@ -29,19 +29,19 @@ wxSizer* NEWDBASE(wxWindow* parent, bool call_fit, bool set_sizer) {
     wxFlexGridSizer* item3 = new wxFlexGridSizer(3, 0, 0);
     item3->AddGrowableCol(1);
 
-    wxStaticText* item4 = new wxStaticText(parent, ID_TEXT2, _("Path :"), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* item4 = new wxStaticText(item2, ID_TEXT2, _("Path :"), wxDefaultPosition, wxDefaultSize, 0);
     item3->Add(item4, 0, wxALIGN_CENTER | wxALL, 5);
 
-    wxTextCtrl* item5 = new wxTextCtrl(parent, ID_TXT_DB_PATH, wxT(""), wxDefaultPosition, wxDefaultSize, 0);
+    wxTextCtrl* item5 = new wxTextCtrl(item2, ID_TXT_DB_PATH, wxT(""), wxDefaultPosition, wxDefaultSize, 0);
     item3->Add(item5, 0, wxGROW | wxALL, 5);
 
-    wxButton* item6 = new wxButton(parent, ID_BTN_CHOOSE_PATH, _("..."), wxDefaultPosition, wxSize(40, -1), 0);
+    wxButton* item6 = new wxButton(item2, ID_BTN_CHOOSE_PATH, _("..."), wxDefaultPosition, wxSize(40, -1), 0);
     item3->Add(item6, 0, wxGROW | wxALL, 5);
 
-    wxStaticText* item7 = new wxStaticText(parent, ID_TEXT2, _("Name"), wxDefaultPosition, wxDefaultSize, 0);
+    wxStaticText* item7 = new wxStaticText(item2, ID_TEXT2, _("Name"), wxDefaultPosition, wxDefaultSize, 0);
     item3->Add(item7, 0, wxALIGN_CENTER | wxALL, 5);
 
-    wxTextCtrl* item8 = new wxTextCtrl(parent, ID_TXT_DB_NAME, wxT(""), wxDefaultPosition, wxSize(300, -1), 0);
+    wxTextCtrl* item8 = new wxTextCtrl(item2, ID_TXT_DB_NAME, wxT(""), wxDefaultPosition, wxSize(300, -1), 0);
     item3->Add(item8, 0, wxGROW | wxALL, 5);
 
     item1->Add(item3, 0, wxALIGN_CENTER | wxALL, 5);

@@ -200,8 +200,8 @@ void DELETETABLEDATA_DLG::CreateControls() {
     itemBoxSizer2->Add(itemStaticBoxSizer3, 1, wxGROW | wxALL, 5);
 
     wxArrayString itemCheckListBox4Strings;
-    m_DlgDel_ListTables = new wxCheckListBox(itemDialog1, ID_DLGDEL_TABLES, wxDefaultPosition, wxSize(250, 200),
-                                             itemCheckListBox4Strings, wxLB_SINGLE);
+    m_DlgDel_ListTables = new wxCheckListBox(itemStaticBoxSizer3Static, ID_DLGDEL_TABLES, wxDefaultPosition,
+                                             wxSize(250, 200), itemCheckListBox4Strings, wxLB_SINGLE);
     itemStaticBoxSizer3->Add(m_DlgDel_ListTables, 1, wxGROW, 5);
 
     wxBoxSizer* itemBoxSizer5 = new wxBoxSizer(wxVERTICAL);
@@ -211,17 +211,17 @@ void DELETETABLEDATA_DLG::CreateControls() {
     wxStaticBoxSizer* itemStaticBoxSizer6 = new wxStaticBoxSizer(itemStaticBoxSizer6Static, wxVERTICAL);
     itemBoxSizer5->Add(itemStaticBoxSizer6, 0, wxALIGN_CENTER_HORIZONTAL | wxALL, 5);
 
-    m_DlgDel_Chk_Data = new wxCheckBox(itemDialog1, ID_DLGDEL_CHK_DATA, _("Deleting data"), wxDefaultPosition,
-                                       wxDefaultSize, 0);
+    m_DlgDel_Chk_Data = new wxCheckBox(itemStaticBoxSizer6Static, ID_DLGDEL_CHK_DATA, _("Deleting data"),
+                                       wxDefaultPosition, wxDefaultSize, 0);
     m_DlgDel_Chk_Data->SetValue(true);
     itemStaticBoxSizer6->Add(m_DlgDel_Chk_Data, 0, wxALIGN_LEFT | wxALL, 5);
 
-    m_DlgDel_Chk_table = new wxCheckBox(itemDialog1, ID_DLGDEL_CHK_TABLE, _("Deleting table"), wxDefaultPosition,
-                                        wxDefaultSize, 0);
+    m_DlgDel_Chk_table = new wxCheckBox(itemStaticBoxSizer6Static, ID_DLGDEL_CHK_TABLE, _("Deleting table"),
+                                        wxDefaultPosition, wxDefaultSize, 0);
     m_DlgDel_Chk_table->SetValue(false);
     itemStaticBoxSizer6->Add(m_DlgDel_Chk_table, 0, wxALIGN_LEFT | wxALL, 5);
 
-    m_DlgDel_Chk_Vacuum = new wxCheckBox(itemDialog1, ID_DLGDEL_VACUUM, _("Cleaning dataspace (VACUUM)"),
+    m_DlgDel_Chk_Vacuum = new wxCheckBox(itemStaticBoxSizer6Static, ID_DLGDEL_VACUUM, _("Cleaning dataspace (VACUUM)"),
                                          wxDefaultPosition, wxDefaultSize, 0);
     m_DlgDel_Chk_Vacuum->SetValue(false);
     itemStaticBoxSizer6->Add(m_DlgDel_Chk_Vacuum, 0, wxALIGN_LEFT | wxALL, 5);

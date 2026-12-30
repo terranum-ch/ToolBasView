@@ -101,7 +101,7 @@ void ChangeColumn_DLG::_CreateControls() {
     wxArrayString myColumns;
     _LoadColumnsIntoArray(myColumns);
 
-    m_ColumnCtrl = new wxChoice(this, wxID_ANY, wxDefaultPosition, wxDefaultSize, myColumns, 0);
+    m_ColumnCtrl = new wxChoice(sbSizer1->GetStaticBox(), wxID_ANY, wxDefaultPosition, wxDefaultSize, myColumns, 0);
     m_ColumnCtrl->SetSelection(0);
     sbSizer1->Add(m_ColumnCtrl, 0, wxALL | wxEXPAND, 5);
 
@@ -118,7 +118,8 @@ void ChangeColumn_DLG::_CreateControls() {
     wxStaticBoxSizer* sbSizer3;
     sbSizer3 = new wxStaticBoxSizer(new wxStaticBox(this, wxID_ANY, _("Option")), wxHORIZONTAL);
 
-    m_OptionCtrl = new wxTextCtrl(this, wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize, 0);
+    m_OptionCtrl = new wxTextCtrl(sbSizer3->GetStaticBox(), wxID_ANY, wxEmptyString, wxDefaultPosition, wxDefaultSize,
+                                  0);
     sbSizer3->Add(m_OptionCtrl, 1, wxALL, 5);
 
     bSizer2->Add(sbSizer3, 1, wxALL, 5);
