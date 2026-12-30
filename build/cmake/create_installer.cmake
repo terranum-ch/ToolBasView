@@ -1,6 +1,14 @@
 # installer
 if (MSVC)
-    install(DIRECTORY "${CMAKE_BINARY_DIR}/bin" DESTINATION .)
+    # application and its runtime files (copied by conanfile.py), without the tests and the debug symbols
+    install(DIRECTORY "${CMAKE_BINARY_DIR}/bin" DESTINATION .
+            PATTERN "UnitTests*" EXCLUDE
+            PATTERN "*.pdb" EXCLUDE
+            PATTERN "*.ilk" EXCLUDE)
+
+    # Microsoft Visual C++ libraries (MSVCP140.DLL, etc.)
+    set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION bin)
+    include(InstallRequiredSystemLibraries)
 
     SET(CPACK_NSIS_CONTACT "Terranum info@terranum.ch")
     SET(CPACK_NSIS_HELP_LINK "www.terranum.ch")

@@ -129,6 +129,7 @@ bool DELETETABLEDATA_DLG::TransferDataFromWindow() {
 
 void DELETETABLEDATA_DLG::OnPressOK(wxCommandEvent& event) {
     wxString sSentence = _T("");
+    m_SelectedTables.Clear();
 
     for (unsigned int i = 0; i < m_DlgDel_ListTables->GetCount(); i++) {
         if (m_DlgDel_ListTables->IsChecked(i)) m_SelectedTables.Add(m_DlgDel_ListTables->GetString(i));
@@ -156,13 +157,36 @@ void DELETETABLEDATA_DLG::OnPressOK(wxCommandEvent& event) {
         sSentence.Append(_T("VACUUM; "));
     }
 
+    if (sSentence.IsEmpty()) {
+        Close();
+        return;
+    }
+
+    // can't be undone
+    wxString sTables;
+    for (unsigned int i = 0; i < m_SelectedTables.GetCount(); i++) {
+        if (i == 15) {
+            sTables << "\n...";
+            break;
+        }
+        sTables << "\n- " << m_SelectedTables.Item(i);
+    }
+    const wxString sMessage = m_DlgDel_Chk_table->IsChecked() ? _("Delete %u table(s) and all their data?")
+                                                              : _("Delete all the data of %u table(s)?");
+    if (wxMessageBox(wxString::Format(sMessage, static_cast<unsigned int>(m_SelectedTables.GetCount())) + "\n" +
+                         sTables + "\n\n" + _("This can't be undone."),
+                     _("Deleting data"), wxYES_NO | wxNO_DEFAULT | wxICON_WARNING, this) != wxYES) {
+        return;
+    }
+
     // finaly process the request
-    if (!sSentence.IsEmpty() && m_pDatabase->DataBaseQueryNoResults(sSentence) == false) {
+    if (m_pDatabase->DataBaseQueryNoResults(sSentence) == false) {
         wxLogError(_("Deleting data failed!"));
     }
-    wxLogDebug(sSentence);
+    wxLogDebug("%s", sSentence);
 
-    Close();
+    // even if an error occurs, some tables may be deleted
+    EndModal(wxID_OK);
 }
 
 void DELETETABLEDATA_DLG::CreateControls() {

@@ -39,7 +39,7 @@ cd cmake-build-release/bin && ./UnitTests
 ./UnitTests --gtest_filter=TestDatabase.DataBaseOpen      # single test
 ```
 
-The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` `GISDBProvider`, `TableExport`, `ExportXLSX` and `TextImport`: the GUI has no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
+The tests use the sample database `test/data/test_prj` and write next to it (`new_*` and `aria_*`, ignored by git). They cover `DataBase`, `DataBaseResult`, `QueryListFile`, `GISOgrProvider` `GISDBProvider`, `TableExport`, `ExportXLSX`, `TextImport`, `ChangeColumnType` and `QueryHistoryFile`: the GUI has no tests. Keep logic to be tested out of the wxWidgets controls: the Linux CI has no display.
 
 ## Formatting
 
@@ -68,4 +68,4 @@ git ls-files '*.cpp' '*.h' | xargs clang-format -i
 
 ## Versioning
 
-Major and minor versions are set in `CMakeLists.txt`; the patch number is the git commit count (`build/cmake/version.cmake`, which generates `version.h`). Release notes go in `changelog.md`.
+Major and minor versions are set in `CMakeLists.txt`; the patch number is the git commit count (`build/cmake/version.cmake`, which generates `version.h`). `build/custominfo.plist` (macOS) is filled with the version by CMake. Release notes go in `changelog.md`.

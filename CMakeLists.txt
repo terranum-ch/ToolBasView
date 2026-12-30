@@ -58,22 +58,24 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 SET(LIB_FILES
         "src/addspatialdata_dlg.cpp"
         "src/changecolumn_dlg.cpp"
+        "src/columntype.cpp"
         "src/database.cpp"
         "src/databaseoperation.cpp"
         "src/databaseresult.cpp"
         "src/deletetabledata_dlg.cpp"
         "src/dialogs.cpp"
         "src/dlg_operation.cpp"
-        "src/textimport.cpp"
-        "src/xlsxexport.cpp"
         "src/exportcsv_dlg.cpp"
         "src/gisdataprovider.cpp"
         "src/gridoperation.cpp"
+        "src/queryhistoryfile.cpp"
         "src/querylistfile.cpp"
         "src/querylisttree.cpp"
         "src/resultsframe.cpp"
         "src/searchspatialpoint_dlg.cpp"
         "src/tableexport.cpp"
+        "src/textimport.cpp"
+        "src/xlsxexport.cpp"
         "src/frameabout.cpp"
         )
 
@@ -112,7 +114,8 @@ TARGET_LINK_LIBRARIES(${CMAKE_PROJECT_NAME} "${CMAKE_PROJECT_NAME}_lib")
 
 # Copy plist to bundle (should be placed after add executable!
 IF (APPLE)
-    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${PROJECT_SOURCE_DIR}/build/custominfo.plist)
+    configure_file(build/custominfo.plist ${CMAKE_BINARY_DIR}/custominfo.plist)
+    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES MACOSX_BUNDLE_INFO_PLIST ${CMAKE_BINARY_DIR}/custominfo.plist)
 ENDIF (APPLE)
 
 # Install step for copying *dylib into application bundle on OSX and for changing their reference from

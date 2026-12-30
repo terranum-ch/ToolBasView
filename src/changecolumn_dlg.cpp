@@ -16,6 +16,7 @@
 
 #include "changecolumn_dlg.h"
 
+#include "columntype.h"
 #include "database.h"
 #include "databaseresult.h"
 
@@ -65,31 +66,27 @@ void ChangeColumn_DLG::OnApplyButton(wxCommandEvent& event) {
 }
 
 void ChangeColumn_DLG::OnOkButton(wxCommandEvent& event) {
-    _DoApplyChange();
-    EndModal(wxID_OK);
+    // keep the dialog open to display the error
+    if (_DoApplyChange()) {
+        EndModal(wxID_OK);
+    }
 }
 
-void ChangeColumn_DLG::_DoApplyChange() {
+bool ChangeColumn_DLG::_DoApplyChange() {
     wxString myColName = m_ColumnCtrl->GetStringSelection();
 
     wxString myTypeName = m_TypeCtrl->GetStringSelection();
     myTypeName.Replace(_T("*"), _T(""));
 
-    wxString myChangeTxt = myTypeName + m_OptionCtrl->GetValue() + _T(" NULL DEFAULT NULL");
-    wxString myQuery = wxString::Format(_T("ALTER TABLE %s MODIFY COLUMN %s %s;"),
-                                        DataBase::DataBaseQuoteName(m_TableName),
-                                        DataBase::DataBaseQuoteName(myColName), myChangeTxt);
-
-    if (m_Database->DataBaseQueryNoResults(myQuery) == false) {
-        wxLogError(_("Changing columns type failed!"));
-        wxLogError(myQuery);
-
+    const bool bIsOk = ChangeColumnType(*m_Database, m_TableName, myColName, myTypeName + m_OptionCtrl->GetValue());
+    if (bIsOk) {
+        m_ResultCtrl->SetBackgroundColour(*wxGREEN);
+        m_ResultCtrl->SetLabel(_("OK type changed for column: ") + myColName);
+    } else {
         m_ResultCtrl->SetBackgroundColour(*wxRED);
         m_ResultCtrl->SetLabel(_("Failed to change type for column: ") + myColName);
-    } else {
-        m_ResultCtrl->wxWindowBase::SetBackgroundColour((*wxGREEN));
-        m_ResultCtrl->SetLabel(_("OK type changed for column: ") + myColName);
     }
+    return bIsOk;
 }
 
 void ChangeColumn_DLG::_CreateControls() {

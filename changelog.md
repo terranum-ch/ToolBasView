@@ -32,6 +32,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   no longer remove the cell.
 - Dump to clipboard: all the column types are exported, the result can be imported with the SQL file import.
 - Importing SQL files: supporting statements on multiple lines, comments and `;` in texts.
+- Changing the type of a column keeps its other attributes: NOT NULL, default value, auto increment, comment, etc.
+- Deleting tables or data asks for a confirmation and refreshes the list of tables.
+- History: queries on multiple lines are no longer split when restarting.
+- macOS: the version of the application is the right one.
+- Windows installer: adding the Visual C++ libraries, removing the unit tests and the debug symbols.
 - Importing TXT files: supporting more than 21 columns, long texts and quotes. The list of tables is refreshed.
 
 

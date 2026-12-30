@@ -36,7 +36,7 @@ class ChangeColumn_DLG : public wxDialog {
 
     void _CreateControls();
     void _LoadColumnsIntoArray(wxArrayString& array);
-    void _DoApplyChange();
+    bool _DoApplyChange();
 
     void OnApplyButton(wxCommandEvent& event);
     void OnOkButton(wxCommandEvent& event);

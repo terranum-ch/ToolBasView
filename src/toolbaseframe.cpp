@@ -13,6 +13,7 @@
 #include "dlg_operation.h"  // for dialogs operations.
 #include "exportcsv_dlg.h"
 #include "frameabout.h"
+#include "queryhistoryfile.h"
 #include "querylisttree.h"
 #include "resultsframe.h"
 #include "tableexport.h"
@@ -115,16 +116,7 @@ TBVFrame::TBVFrame(wxFrame* frame, const wxString& title, wxPoint pos, wxSize si
 
     // loading history
     m_HistoryFileName = wxFileName(wxStandardPaths::Get().GetAppDocumentsDir(), _T("toolbasview_history.txt"));
-    wxTextFile myHistoryFile(m_HistoryFileName.GetFullPath());
-    if (m_HistoryFileName.Exists() == false) {
-        myHistoryFile.Create();
-    } else {
-        myHistoryFile.Open();
-    }
-    m_History.Clear();
-    for (wxString str = myHistoryFile.GetFirstLine(); !myHistoryFile.Eof(); str = myHistoryFile.GetNextLine()) {
-        m_History.Add(str);
-    }
+    m_History = QueryHistoryFile::Read(m_HistoryFileName.GetFullPath());
 
     // loading querylist
     m_QueryListFileName = wxFileName(wxStandardPaths::Get().GetAppDocumentsDir(), _("toolbasview_querylist.txt"));
@@ -508,19 +500,8 @@ TBVFrame::~TBVFrame() {
     this->Unbind(wxEVT_AUI_PANE_MAXIMIZE, &TBVFrame::OnAuiButtonPressed, this, wxID_ANY);
     m_mgr.UnInit();
 
-    // write history (limit to 1000 records)
-    wxASSERT(m_HistoryFileName.Exists());
-    wxTextFile myHistoryFile(m_HistoryFileName.GetFullPath());
-    myHistoryFile.Open();
-    myHistoryFile.Clear();
-
-    for (unsigned int i = 0; i < m_History.GetCount(); i++) {
-        myHistoryFile.AddLine(m_History[i]);
-        if (i >= 1000) {
-            break;
-        }
-    }
-    myHistoryFile.Write();
+    // write history
+    QueryHistoryFile::Write(m_HistoryFileName.GetFullPath(), m_History);
     wxDELETE(m_ImgList);
 
     // save configuration
@@ -580,7 +561,10 @@ void TBVFrame::OnDeleteData(wxCommandEvent& event) {
 
     // if we choose to delete some tables
     // processing is done into the dialog itself.
-    myDelDlg.ShowModal();
+    if (myDelDlg.ShowModal() == wxID_OK) {
+        ClearCtrls();
+        _LoadTablesIntoToc();
+    }
 }
 
 void TBVFrame::OnMenuExit(wxCommandEvent& event) {
@@ -1161,12 +1145,18 @@ void TBVFrame::OnBtnShowResults(wxCommandEvent& event) {
 }
 
 void TBVFrame::OnBtnHistory(wxCommandEvent& event) {
-    wxString myHistoryValue = wxGetSingleChoice(_("SQL command history"), _("History"), *(GetHistory()), this,
-                                                wxDefaultCoord, wxDefaultCoord, false, 500, 500);
-    if (myHistoryValue == wxEmptyString) {
+    // display the queries on one line
+    wxArrayString myQueries;
+    for (wxString myQuery : m_History) {
+        myQuery.Replace("\n", " ");
+        myQueries.Add(myQuery);
+    }
+    const int myIndex = wxGetSingleChoiceIndex(_("SQL command history"), _("History"), myQueries, this, wxDefaultCoord,
+                                               wxDefaultCoord, false, 500, 500);
+    if (myIndex == wxNOT_FOUND) {
         return;
     }
-    m_QueryTxtCtrl->SetValue(myHistoryValue);
+    m_QueryTxtCtrl->SetValue(m_History[myIndex]);
 }
 
 void TBVFrame::OnAddToList(wxCommandEvent& event) {
